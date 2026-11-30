@@ -1,0 +1,3204 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Українська революція (1917–1921) — Інтерактивна презентація</title>
+
+  <!-- Favicon: Гербовий щит із чітким силуетом Тризуба УНР -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23105666'/%3E%3Crect x='4' y='4' width='56' height='56' rx='10' fill='none' stroke='%23B89F5D' stroke-width='2.5'/%3E%3Cpath d='M32 10 L35 20 L35 45 L32 53 L29 45 L29 20 Z M18 16 L22 22 L22 39 C22 42 25 44 29 44 L29 48 C22 48 18 44 18 38 Z M46 16 L42 22 L42 39 C42 42 39 44 35 44 L35 48 C42 48 46 44 46 38 Z M22 32 L42 32 L42 35 L22 35 Z' fill='%23F7F4D5'/%3E%3C/svg%3E" />
+
+  <!-- Шрифти: Cormorant Garamond + Lora + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* Палітра "Дипломатичний модерн" */
+      --bg-page: #105666;          /* Midnight green */
+      --bg-card-start: #D3E4E6;    /* Світлий петроль для стартових карток */
+      --bg-mandate: #F7F4D5;       /* Пергаментний беж для відкритих карток */
+      --bg-option: #FFFDF7;        /* Теплий білий для кнопок тесту */
+      --bg-option-hover: #E6F0F0;  /* Підсвітка кнопки при наведенні */
+
+      --line-olive: #A2B447;       /* Azeitona для лінії часу та прогресу */
+      --accent-fig: #556F30;       /* Fig Leaf для активних кнопок */
+      --accent-fig-hover: #425724;
+      --badge-brass: #EFE6C4;      /* Приглушена латунь для інформаційних бейджів */
+      --badge-petrol: #DCE7E9;     /* М'який петроль для бейджів */
+      --gold-border: #B89F5D;      /* Латунно-золотиста внутрішня рамка мандата */
+      --text-main: #0A3323;        /* Dark green основний текст */
+      --text-muted: #2B5243;
+
+      /* Контрастні кольори результатів тесту */
+      --correct-bg: #D4E6DC;
+      --correct-border: #1B5E43;
+      --correct-text: #0A3323;
+
+      --wrong-bg: #F5D6D6;
+      --wrong-border: #701414;
+      --wrong-text: #4D0B0B;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(162, 180, 71, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(211, 228, 230, 0.07) 0%, transparent 50%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    h1, .hero-title, .section-label {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      letter-spacing: 0.01em;
+    }
+
+    h2, h3, .stage-title, .event-title, .figure-name, .detail-title {
+      font-family: 'Lora', Georgia, serif;
+      font-variant-numeric: lining-nums;
+      letter-spacing: 0.01em;
+    }
+
+    .icon-inline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    /* Стиль урядового бланка / мандата доби УНР */
+    .mandate-card {
+      background-color: var(--bg-mandate);
+      color: var(--text-main);
+      border-radius: 12px;
+      position: relative;
+      box-shadow:
+        0 12px 30px rgba(4, 24, 29, 0.35),
+        0 2px 6px rgba(0, 0, 0, 0.15),
+        inset 0 0 0 5px var(--bg-mandate),
+        inset 0 0 0 6px rgba(184, 159, 93, 0.75);
+      border: 1px solid rgba(184, 159, 93, 0.65);
+    }
+
+    /* Стартові картки */
+    .start-card {
+      background-color: var(--bg-card-start);
+      color: var(--text-main);
+      border-radius: 12px;
+      position: relative;
+      box-shadow: 0 10px 26px rgba(4, 24, 29, 0.3);
+      border: 1px solid rgba(184, 159, 93, 0.55);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .start-card::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(184, 159, 93, 0.55);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .start-card.interactive:hover {
+      transform: translateY(-5px);
+      background-color: #dfecee;
+      box-shadow: 0 16px 34px rgba(4, 24, 29, 0.42);
+      cursor: pointer;
+    }
+
+    .start-card.locked {
+      opacity: 0.72;
+      cursor: not-allowed;
+      filter: grayscale(18%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+      flex: 1;
+    }
+
+    /* Верхня панель */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .era-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(247, 244, 213, 0.12);
+      border: 1px solid rgba(184, 159, 93, 0.65);
+      color: var(--bg-mandate);
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .top-actions-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Кнопки */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-fig);
+      color: #FFFDF7;
+      border-color: rgba(184, 159, 93, 0.55);
+      box-shadow: 0 3px 10px rgba(10, 51, 35, 0.2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-fig-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background-color: var(--bg-mandate);
+      color: var(--text-main);
+      border: 1px solid var(--gold-border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-gold:hover {
+      background-color: #fffbe6;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: var(--bg-option);
+      color: var(--text-main);
+      border: 1px solid var(--accent-fig);
+      border-radius: 8px;
+    }
+
+    .btn-outline:hover {
+      background: rgba(85, 111, 48, 0.12);
+    }
+
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 8px;
+      background: rgba(247, 244, 213, 0.14);
+      color: var(--bg-mandate);
+      border: 1px solid rgba(184, 159, 93, 0.55);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .btn-icon:hover {
+      background: rgba(247, 244, 213, 0.25);
+    }
+
+    /* Непомітна кнопка "Режим вчителя" під кнопкою повного екрана */
+    .teacher-subtle-btn {
+      background: transparent;
+      border: none;
+      color: rgba(247, 244, 213, 0.34);
+      font-size: 0.72rem;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .teacher-subtle-btn:hover {
+      color: rgba(247, 244, 213, 0.85);
+    }
+
+    .teacher-subtle-btn.active {
+      color: var(--line-olive);
+      opacity: 0.95;
+    }
+
+    /* Латунний архівний гриф-печатка НМТ (подвійна штемпельна рамка) */
+    .nmt-seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: linear-gradient(180deg, #F6E9B2 0%, #DFC373 100%);
+      color: #0A3323;
+      border: 1.5px solid #7C5E22;
+      outline: 1px solid rgba(124, 94, 34, 0.45);
+      outline-offset: -3.5px;
+      box-shadow: 0 1px 3px rgba(10, 51, 35, 0.2);
+      padding: 3px 9px;
+      border-radius: 3px;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1.15;
+      flex-shrink: 0;
+    }
+
+    /* Вступний інформаційний блок */
+    .hero-block {
+      padding: 30px 36px;
+      margin-bottom: 30px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 4vw, 2.95rem);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .hero-subtitle {
+      font-size: 1.02rem;
+      color: var(--text-muted);
+      max-width: 820px;
+      margin-bottom: 0;
+    }
+
+    .badge-info {
+      background-color: var(--badge-brass);
+      color: var(--text-main);
+      border: 1px solid rgba(184, 159, 93, 0.7);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-variant-numeric: lining-nums;
+    }
+
+    /* Сітка 3 етапів */
+    .section-label {
+      color: var(--bg-mandate);
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-label::after {
+      content: '';
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, var(--line-olive), transparent);
+    }
+
+    .stages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 22px;
+      margin-bottom: 32px;
+    }
+
+    .stage-card {
+      padding: 26px 26px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 280px;
+    }
+
+    .stage-num {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #FFFDF7;
+      background-color: var(--bg-page);
+      padding: 4px 10px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      font-variant-numeric: lining-nums;
+    }
+
+    .stage-dates {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent-fig);
+      margin-bottom: 6px;
+    }
+
+    .stage-title {
+      font-size: 1.32rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .stage-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .stage-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid rgba(10, 51, 35, 0.12);
+      font-size: 0.85rem;
+    }
+
+    .progress-pill {
+      font-weight: 600;
+      color: var(--accent-fig);
+    }
+
+    /* Блок підсумкового тестування з фільтрами категорій */
+    .final-test-box {
+      padding: 28px 34px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .final-test-info {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .final-test-info h2 {
+      font-size: 1.55rem;
+      margin-bottom: 6px;
+    }
+
+    .final-test-info p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 680px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-type-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .quiz-type-chip {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid rgba(85, 111, 48, 0.45);
+      background-color: var(--bg-option);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .quiz-type-chip:hover:not(:disabled) {
+      background-color: var(--bg-option-hover);
+      border-color: var(--bg-page);
+    }
+
+    .quiz-type-chip.active {
+      background-color: var(--bg-page);
+      color: #FFFDF7;
+      border-color: var(--gold-border);
+    }
+
+    .quiz-type-chip:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    /* Модальні вікна */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 32, 38, 0.84);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    /* Вікно етапу зі стрічкою часу */
+    .stage-workspace {
+      width: 100%;
+      max-width: 1260px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      max-height: 92vh;
+      overflow: hidden;
+    }
+
+    .workspace-header {
+      padding: 20px 28px;
+      background: rgba(7, 42, 50, 0.95);
+      border-bottom: 1px solid rgba(184, 159, 93, 0.4);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      color: var(--bg-mandate);
+    }
+
+    .workspace-header h2 {
+      font-size: 1.48rem;
+      color: var(--bg-mandate);
+    }
+
+    .workspace-sub {
+      font-size: 0.88rem;
+      color: var(--bg-card-start);
+      margin-top: 2px;
+    }
+
+    .timeline-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px 0;
+      color: var(--bg-card-start);
+      font-size: 0.88rem;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .scroll-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Горизонтальна стрічка часу */
+    .timeline-track-wrapper {
+      position: relative;
+      padding: 46px 28px 42px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-olive) rgba(255, 255, 255, 0.08);
+    }
+
+    .timeline-track-wrapper::-webkit-scrollbar {
+      height: 9px;
+    }
+    .timeline-track-wrapper::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+    }
+    .timeline-track-wrapper::-webkit-scrollbar-thumb {
+      background: var(--line-olive);
+      border-radius: 99px;
+    }
+
+    .timeline-track {
+      display: inline-flex;
+      align-items: stretch;
+      gap: 24px;
+      position: relative;
+      padding-top: 28px;
+      min-width: 100%;
+    }
+
+    .timeline-track::before {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--line-olive), rgba(162, 180, 71, 0.45));
+      border-radius: 4px;
+    }
+
+    .timeline-item {
+      width: 285px;
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      top: -25px;
+      left: 24px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: var(--bg-page);
+      border: 4px solid var(--line-olive);
+      z-index: 2;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .timeline-item.completed .timeline-dot {
+      background-color: var(--line-olive);
+    }
+
+    .timeline-item.locked .timeline-dot {
+      border-color: #6c878d;
+    }
+
+    /* Компактна гербова позначка паралельної лінії на осі часу */
+    .timeline-branch-marker {
+      width: 96px;
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .branch-marker-medallion {
+      position: absolute;
+      top: -39px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--bg-mandate);
+      border: 2.5px solid var(--gold-border);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(16, 86, 102, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .timeline-branch-marker:hover .branch-marker-medallion {
+      transform: translateX(-50%) scale(1.14);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55), 0 0 0 4px var(--line-olive);
+    }
+
+    .branch-marker-tag {
+      background: rgba(247, 244, 213, 0.14);
+      border: 1px solid rgba(184, 159, 93, 0.65);
+      color: var(--bg-mandate);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      text-align: center;
+      line-height: 1.25;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .timeline-branch-marker:hover .branch-marker-tag {
+      background: var(--bg-mandate);
+      color: var(--text-main);
+    }
+
+    .branch-marker-count {
+      font-size: 0.68rem;
+      color: var(--bg-card-start);
+      margin-top: 4px;
+      opacity: 0.85;
+    }
+
+    .timeline-branch-marker.locked {
+      cursor: not-allowed;
+      opacity: 0.62;
+    }
+
+    .timeline-branch-marker.locked .branch-marker-medallion {
+      filter: grayscale(65%);
+      border-color: #6c878d;
+    }
+
+    .timeline-branch-marker.locked:hover .branch-marker-medallion {
+      transform: translateX(-50%);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(16, 86, 102, 0.85);
+    }
+
+    .timeline-branch-marker.locked:hover .branch-marker-tag {
+      background: rgba(247, 244, 213, 0.14);
+      color: var(--bg-mandate);
+    }
+
+    /* Картка події на стрічці часу */
+    .event-card {
+      padding: 20px 22px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 185px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .timeline-item:not(.locked) .event-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    .timeline-item.locked .event-card {
+      background-color: #c5d5d7;
+      opacity: 0.76;
+      cursor: not-allowed;
+    }
+
+    .event-date {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--accent-fig);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-variant-numeric: lining-nums;
+    }
+
+    .event-date-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .event-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 18px;
+    }
+
+    .event-status-bar {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding-top: 10px;
+      border-top: 1px solid rgba(10, 51, 35, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timeline-end-card {
+      width: 315px;
+      flex-shrink: 0;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* Вікно розгорнутої події */
+    .detail-modal {
+      width: 100%;
+      max-width: 780px;
+      padding: 32px 36px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .detail-title {
+      font-size: 1.75rem;
+      line-height: 1.25;
+      margin-bottom: 14px;
+    }
+
+    .detail-summary-box {
+      background-color: var(--badge-petrol);
+      border: 1px solid rgba(184, 159, 93, 0.75);
+      border-left: 4px solid var(--bg-page);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .detail-summary-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--bg-page);
+      margin-bottom: 4px;
+    }
+
+    .detail-summary-text {
+      font-size: 1.02rem;
+      font-weight: 500;
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    /* Мініатюра/ілюстрація у розгорнутій картці події (портретна та горизонтальна) */
+    .detail-media-row {
+      display: flex;
+      gap: 22px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .detail-media-row.landscape {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+
+    .detail-media-thumb {
+      width: 195px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--gold-border);
+      background: #EFE6C4;
+      box-shadow: 0 4px 14px rgba(10, 51, 35, 0.14);
+      position: relative;
+      cursor: zoom-in;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .detail-media-thumb.landscape {
+      width: 265px;
+    }
+
+    .detail-media-thumb:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(10, 51, 35, 0.22);
+    }
+
+    .detail-media-thumb img {
+      width: 100%;
+      height: 235px;
+      object-fit: contain;
+      object-position: top center;
+      background-color: #E8E2C8;
+      display: block;
+    }
+
+    .detail-media-thumb.landscape img {
+      height: auto;
+      max-height: 210px;
+      object-fit: contain;
+      object-position: center;
+    }
+
+    .thumb-zoom-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      background: rgba(16, 86, 102, 0.88);
+      color: var(--bg-mandate);
+      font-size: 0.7rem;
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--gold-border);
+      pointer-events: none;
+    }
+
+    .photo-museum-caption {
+      padding: 8px 11px;
+      background: linear-gradient(180deg, #F5EED0 0%, #ECE1B8 100%);
+      border-top: 1px solid rgba(184, 159, 93, 0.75);
+      font-family: 'Lora', Georgia, serif;
+      font-size: 0.8rem;
+      font-style: italic;
+      color: var(--text-main);
+      line-height: 1.38;
+      text-align: center;
+    }
+
+    .detail-media {
+      margin: 16px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(184, 159, 93, 0.75);
+      background: #EFE6C4;
+      position: relative;
+    }
+
+    .detail-media img {
+      width: 100%;
+      max-height: 250px;
+      object-fit: contain;
+      background: #E8E2C8;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .detail-body {
+      font-size: 1rem;
+      line-height: 1.72;
+      margin-bottom: 18px;
+      flex: 1;
+    }
+
+    .rich-text p {
+      margin-bottom: 10px;
+    }
+    .rich-text p:last-child {
+      margin-bottom: 0;
+    }
+    .rich-text ul {
+      margin: 8px 0 12px 22px;
+      padding: 0;
+    }
+    .rich-text li {
+      margin-bottom: 6px;
+      padding-left: 4px;
+    }
+    .rich-text li::marker {
+      color: var(--accent-fig);
+      font-weight: bold;
+    }
+
+    .detail-quote {
+      background: rgba(16, 86, 102, 0.08);
+      border-left: 4px solid var(--accent-fig);
+      padding: 14px 18px;
+      border-radius: 0 8px 8px 0;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 16.5px;
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.6;
+      color: #0A3323;
+      margin-bottom: 22px;
+    }
+
+    .caption-link {
+      color: #105666;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .caption-link:hover {
+      color: #556F30;
+    }
+
+    .detail-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(10, 51, 35, 0.15);
+    }
+
+    /* Зведена синхроністична стрічка всіх ліній */
+    .master-filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 14px 28px 0;
+    }
+
+    .master-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(184, 159, 93, 0.65);
+      background: rgba(247, 244, 213, 0.12);
+      color: var(--bg-mandate);
+      transition: all 0.2s;
+    }
+
+    .master-chip svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .master-chip.active {
+      background: var(--bg-mandate);
+      color: var(--text-main);
+    }
+
+    .master-node-badge {
+      position: absolute;
+      top: -34px;
+      left: 20px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-mandate);
+      border: 2px solid var(--gold-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+    }
+
+    /* Галерея постатей */
+    .figures-modal {
+      width: 100%;
+      max-width: 1060px;
+      padding: 28px 32px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 16px 0 22px;
+    }
+
+    .filter-tab {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--accent-fig);
+      background: var(--bg-option);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .filter-tab.active {
+      background: var(--accent-fig);
+      color: #FFFDF7;
+    }
+
+    .figures-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 18px;
+    }
+
+    .figure-card {
+      background: var(--bg-option);
+      border: 1px solid rgba(184, 159, 93, 0.7);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .figure-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 22px rgba(10, 51, 35, 0.18);
+    }
+
+    .figure-badges-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .figure-tag-pill {
+      background: rgba(247, 244, 213, 0.94);
+      border: 1px solid var(--gold-border);
+      color: var(--text-main);
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      margin-left: auto;
+      text-align: right;
+    }
+
+    /* Кадрування портретів у галереї, щоб обличчя та голова вміщувалися повністю */
+    .figure-portrait-wrap {
+      width: 100%;
+      height: 245px;
+      background: linear-gradient(180deg, #E8E2C8 0%, #DFD7B6 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 12px 10px;
+      border-bottom: 1px solid rgba(184, 159, 93, 0.45);
+    }
+
+    .figure-portrait-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: top center;
+      filter: sepia(12%) contrast(1.03);
+      border-radius: 4px;
+    }
+
+    .figure-info {
+      padding: 14px 16px;
+    }
+
+    .figure-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .figure-years {
+      font-size: 0.8rem;
+      color: var(--accent-fig);
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-variant-numeric: lining-nums;
+    }
+
+    .figure-role {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Вікно тестування */
+    .quiz-modal {
+      width: 100%;
+      max-width: 760px;
+      padding: 30px 34px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .quiz-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(10, 51, 35, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 14px 0 22px;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background: var(--accent-fig);
+      transition: width 0.3s ease;
+    }
+
+    .quiz-question {
+      font-size: 1.26rem;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 18px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .quiz-option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background-color: var(--bg-option);
+      border: 1.5px solid rgba(85, 111, 48, 0.35);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+      box-shadow: 0 2px 6px rgba(10, 51, 35, 0.05);
+    }
+
+    .quiz-option-btn:hover:not(:disabled) {
+      background-color: var(--bg-option-hover);
+      border-color: var(--bg-page);
+      transform: translateX(3px);
+    }
+
+    .quiz-option-letter {
+      font-weight: 700;
+      color: var(--bg-page);
+      background: rgba(16, 86, 102, 0.1);
+      min-width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .quiz-option-btn.correct {
+      background-color: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 600;
+    }
+    .quiz-option-btn.correct .quiz-option-letter {
+      background-color: var(--correct-border);
+      color: #fff;
+    }
+
+    .quiz-option-btn.wrong {
+      background-color: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+      font-weight: 600;
+    }
+    .quiz-option-btn.wrong .quiz-option-letter {
+      background-color: var(--wrong-border);
+      color: #fff;
+    }
+
+    .quiz-explanation {
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: rgba(16, 86, 102, 0.09);
+      border-left: 4px solid var(--bg-page);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+      display: none;
+    }
+
+    .result-certificate {
+      text-align: center;
+      padding: 24px 16px;
+    }
+
+    .result-score-circle {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      margin: 0 auto 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-card-start);
+      border: 4px solid var(--accent-fig);
+      box-shadow: 0 6px 18px rgba(10, 51, 35, 0.15);
+    }
+
+    .result-percent {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1;
+    }
+
+    .result-fraction {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Модальне вікно входу в режим вчителя */
+    .teacher-login-modal {
+      width: 100%;
+      max-width: 400px;
+      padding: 26px 28px;
+      text-align: center;
+    }
+
+    .teacher-pass-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--gold-border);
+      background: var(--bg-option);
+      color: var(--text-main);
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 0.12em;
+      margin: 14px 0 10px;
+    }
+
+    /* Лайтбокс для розгортання зображень на весь екран */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 20, 24, 0.93);
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .lightbox-overlay.active {
+      display: flex;
+    }
+
+    .lightbox-overlay img {
+      max-width: 92vw;
+      max-height: 82vh;
+      border-radius: 10px;
+      border: 2px solid var(--gold-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .lightbox-caption {
+      margin-top: 12px;
+      max-width: 820px;
+      background: rgba(247, 244, 213, 0.95);
+      color: var(--text-main);
+      border: 1px solid var(--gold-border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 0.92rem;
+      font-style: italic;
+      text-align: center;
+      cursor: default;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      background: var(--bg-mandate);
+      color: var(--text-main);
+      border: 1px solid var(--gold-border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .loader-box {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--bg-mandate);
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid rgba(247, 244, 213, 0.25);
+      border-top-color: var(--line-olive);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px 20px;
+      color: rgba(247, 244, 213, 0.82);
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(184, 159, 93, 0.25);
+    }
+
+    @media (max-width: 640px) {
+      .hero-block, .detail-modal, .quiz-modal, .figures-modal {
+        padding: 22px 20px;
+      }
+      .timeline-item {
+        width: 265px;
+      }
+      .top-actions-wrap {
+        align-items: flex-start;
+      }
+      .detail-media-row {
+        flex-direction: column;
+      }
+      .detail-media-thumb {
+        width: 170px;
+        margin: 0 auto;
+      }
+      .detail-media-thumb.landscape {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Верхня панель -->
+    <div class="top-bar">
+      <div class="era-tag">
+        <span class="icon-inline">
+          <svg width="18" height="20" viewBox="0 0 24 26" fill="none">
+            <path d="M2 2H22V14C22 20 12 24 12 24C12 24 2 20 2 14V2Z" fill="#105666" stroke="#B89F5D" stroke-width="1.8"/>
+            <path d="M12 5L13.2 9V18.5L12 21L10.8 18.5V9L12 5ZM7.5 7.5L9 9.5V15.5C9 16.8 10 17.5 11.2 17.5V19C8.8 19 7.5 17.6 7.5 15.2V7.5ZM16.5 7.5L15 9.5V15.5C15 16.8 14 17.5 12.8 17.5V19C15.2 19 16.5 17.6 16.5 15.2V7.5ZM8.5 13H15.5V14.3H8.5V13Z" fill="#F7F4D5"/>
+          </svg>
+        </span>
+        <span>Історія України • 1917–1921 рр.</span>
+      </div>
+
+      <div class="top-actions-wrap">
+        <div class="top-actions">
+          <button class="btn btn-gold" id="master-timeline-btn" style="display: none;" onclick="openMasterTimeline()">
+            <span class="icon-inline">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="11" r="8" stroke="#0A3323" stroke-width="1.6" fill="#EFE6C4"/>
+                <ellipse cx="12" cy="11" rx="3.5" ry="8" stroke="#0A3323" stroke-width="1.3"/>
+                <line x1="4" y1="11" x2="20" y2="11" stroke="#0A3323" stroke-width="1.3"/>
+                <path d="M8 21H16M12 19V21" stroke="#0A3323" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>Зведена хронологія</span>
+          </button>
+
+          <button class="btn btn-gold" onclick="openFiguresModal()">
+            <span class="icon-inline">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" stroke="#0A3323" stroke-width="1.6" fill="#EFE6C4"/>
+                <circle cx="12" cy="9" r="3.2" fill="#0A3323"/>
+                <path d="M6.8 18.2C7.6 15.4 9.6 14 12 14C14.4 14 16.4 15.4 17.2 18.2" stroke="#0A3323" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>Історичні постаті</span>
+          </button>
+
+          <!-- Кнопка скидання прогресу на верхній панелі -->
+          <button class="btn-icon" onclick="resetProgress()" title="Скинути прогрес перегляду">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+          </button>
+
+          <!-- Кнопка на весь екран -->
+          <button class="btn-icon" onclick="toggleFullscreen()" title="На весь екран">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Непомітна кнопка режиму вчителя під кнопкою повного екрана -->
+        <button class="teacher-subtle-btn" id="teacher-mode-btn" onclick="handleTeacherButtonClick()" title="Режим вчителя">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="7.5" cy="15.5" r="5.5"/>
+            <path d="m21 2-9.6 9.6"/>
+            <path d="m15.5 7.5 3 3L22 7l-3-3"/>
+          </svg>
+          <span id="teacher-btn-label">Режим вчителя</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Екран завантаження -->
+    <div id="loader" class="loader-box">
+      <div class="spinner"></div>
+      <p>Завантажуємо архівні матеріали з бази курсу...</p>
+    </div>
+
+    <!-- Основний контент -->
+    <main id="app-content" style="display: none;">
+      <section class="mandate-card hero-block">
+        <h1 class="hero-title">Українська революція (1917–1921)</h1>
+        <p class="hero-subtitle">
+          Доба національного відродження, державотворення та збройної боротьби за незалежність України.
+          Досліджуйте ключові події на інтерактивній стрічці часу, натискайте на гербові позначки паралельних ліній ЗУНР, Кримського руху та світових подій, знайомтеся з діячами й перевіряйте свої знання.
+        </p>
+      </section>
+
+      <!-- Три картки етапів -->
+      <h2 class="section-label">Етапи Української революції</h2>
+      <section class="stages-grid" id="stages-container"></section>
+
+      <!-- Підсумкове тестування з фільтрацією за категоріями -->
+      <h2 class="section-label">Підсумкова перевірка знань</h2>
+      <section class="mandate-card final-test-box" id="final-test-section">
+        <div class="final-test-info">
+          <h2>Узагальнювальний тест з усієї теми</h2>
+          <p id="final-test-desc">
+            Комплексна перевірка знань за всіма періодами Української революції (1917–1921 рр.). Оберіть тематичний напрям або пройдіть повний тест.
+          </p>
+          <div class="quiz-type-filters" id="final-test-filters"></div>
+        </div>
+        <button class="btn btn-primary" id="start-final-test-btn" onclick="startQuiz('Підсумковий', selectedFinalTestType)">
+          Розпочати тестування →
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Створено Ольгою Герінбург + Gemini</span>
+  </footer>
+
+  <!-- МОДАЛЬНЕ ВІКНО 1: Етап зі стрічкою часу -->
+  <div class="modal-overlay" id="stage-modal">
+    <div class="stage-workspace">
+      <div class="workspace-header">
+        <div>
+          <h2 id="ws-stage-title">Етап 1</h2>
+          <div class="workspace-sub" id="ws-stage-sub">Період Української Центральної Ради</div>
+        </div>
+        <button class="btn btn-gold" onclick="closeModal('stage-modal')">✕ Закрити етап</button>
+      </div>
+
+      <div class="timeline-controls">
+        <span id="ws-progress-text">Переглянуто подій: 0 з 0</span>
+        <div class="scroll-btns">
+          <button class="btn btn-gold" style="padding: 6px 12px;" onclick="scrollTimeline(-340, 'timeline-wrapper')">← Вліво</button>
+          <button class="btn btn-gold" style="padding: 6px 12px;" onclick="scrollTimeline(340, 'timeline-wrapper')">Вправо →</button>
+        </div>
+      </div>
+
+      <div class="timeline-track-wrapper" id="timeline-wrapper">
+        <div class="timeline-track" id="timeline-track"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО 1Б: Паралельна лінія (ЗУНР / Крим / Світ) -->
+  <div class="modal-overlay" id="branch-modal">
+    <div class="stage-workspace" style="max-width: 1120px;">
+      <div class="workspace-header">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div id="branch-header-emblem"></div>
+          <div>
+            <h2 id="branch-ws-title">Паралельна лінія</h2>
+            <div class="workspace-sub" id="branch-ws-sub">Хронологія подій</div>
+          </div>
+        </div>
+        <button class="btn btn-gold" onclick="closeModal('branch-modal')">✕ Повернутися до етапу</button>
+      </div>
+
+      <div class="timeline-controls">
+        <span id="branch-progress-text">Опрацьовано подій: 0 з 0</span>
+        <div class="scroll-btns">
+          <button class="btn btn-gold" style="padding: 6px 12px;" onclick="scrollTimeline(-340, 'branch-timeline-wrapper')">← Вліво</button>
+          <button class="btn btn-gold" style="padding: 6px 12px;" onclick="scrollTimeline(340, 'branch-timeline-wrapper')">Вправо →</button>
+        </div>
+      </div>
+
+      <div class="timeline-track-wrapper" id="branch-timeline-wrapper">
+        <div class="timeline-track" id="branch-timeline-track"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО 1В: Зведена синхроністична стрічка часу (усі 4 лінії) -->
+  <div class="modal-overlay" id="master-modal">
+    <div class="stage-workspace" style="max-width: 1320px;">
+      <div class="workspace-header">
+        <div>
+          <h2>Зведена хронологія Української революції (1917–1921)</h2>
+          <div class="workspace-sub">Синхронізація подій у Наддніпрянській Україні, ЗУНР, Криму та світі</div>
+        </div>
+        <button class="btn btn-gold" onclick="closeModal('master-modal')">✕ Закрити</button>
+      </div>
+
+      <div class="master-filter-bar" id="master-filters"></div>
+
+      <div class="timeline-controls">
+        <span id="master-count-text">Показано подій: 0</span>
+        <div class="scroll-btns">
+          <button class="btn btn-gold" style="padding: 6px 12px;" onclick="scrollTimeline(-380, 'master-timeline-wrapper')">← Вліво</button>
+          <button class="btn btn-gold" style="padding: 6px 12px;" onclick="scrollTimeline(380, 'master-timeline-wrapper')">Вправо →</button>
+        </div>
+      </div>
+
+      <div class="timeline-track-wrapper" id="master-timeline-wrapper">
+        <div class="timeline-track" id="master-timeline-track"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО 2: Розгорнута картка події -->
+  <div class="modal-overlay" id="event-detail-modal">
+    <div class="mandate-card detail-modal">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px;">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <span class="badge-info" id="ev-detail-date">Дата</span>
+          <span class="badge-info" id="ev-detail-line-badge" style="display: none; background: var(--badge-petrol);">Лінія</span>
+          <span class="nmt-seal" id="ev-detail-nmt-badge" style="display: none;" title="Латунний гриф: обов'язкова подія програми НМТ">НМТ</span>
+        </div>
+        <button class="btn btn-outline" style="padding: 6px 12px;" onclick="closeModal('event-detail-modal')">✕ Закрити</button>
+      </div>
+      <h2 class="detail-title" id="ev-detail-title">Заголовок події</h2>
+
+      <div class="detail-summary-box" id="ev-detail-summary-box" style="display: none;">
+        <div class="detail-summary-label">Головний зміст події</div>
+        <div class="detail-summary-text rich-text" id="ev-detail-summary-text"></div>
+      </div>
+
+      <div id="ev-detail-content-wrap"></div>
+      <div class="detail-quote rich-text" id="ev-detail-quote" style="display: none;"></div>
+      <div class="detail-footer">
+        <span style="font-size: 0.85rem; color: var(--text-muted);" id="ev-detail-step-info">Подія 1</span>
+        <button class="btn btn-primary" id="ev-complete-btn" onclick="completeCurrentEvent()">
+          Ознайомлено → Наступна подія
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО 3: Історичні постаті -->
+  <div class="modal-overlay" id="figures-modal">
+    <div class="mandate-card figures-modal">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+        <h2 style="font-size: 1.75rem;">Історичні постаті Української революції</h2>
+        <button class="btn btn-outline" onclick="closeModal('figures-modal')">✕ Закрити</button>
+      </div>
+      <div class="filter-tabs" id="figures-filters">
+        <button class="filter-tab active" onclick="filterFigures('Всі', this)">Усі діячі</button>
+        <button class="filter-tab" onclick="filterFigures('1', this)">Етап 1 (УЦР)</button>
+        <button class="filter-tab" onclick="filterFigures('2', this)">Етап 2 (Гетьманат)</button>
+        <button class="filter-tab" onclick="filterFigures('3', this)">Етап 3 (Директорія)</button>
+        <button class="filter-tab" onclick="filterFigures('ЗУНР', this)">ЗУНР</button>
+        <button class="filter-tab" onclick="filterFigures('Крим', this)">Кримський рух</button>
+        <button class="filter-tab" onclick="filterFigures('Світ', this)">Світові діячі</button>
+      </div>
+      <div class="figures-grid" id="figures-grid"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО 4: Біографія обраної постаті -->
+  <div class="modal-overlay" id="figure-detail-modal">
+    <div class="mandate-card detail-modal" style="max-width: 640px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <span class="badge-info" id="fig-detail-years">Роки життя</span>
+          <span class="badge-info" id="fig-detail-tag" style="background: var(--badge-petrol);">Період</span>
+          <span class="nmt-seal" id="fig-detail-nmt-badge" style="display: none;" title="Латунний гриф: обов'язкова постать програми НМТ">НМТ</span>
+        </div>
+        <button class="btn btn-outline" style="padding: 6px 12px;" onclick="closeModal('figure-detail-modal')">✕ Закрити</button>
+      </div>
+      <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-bottom: 18px;">
+        <img id="fig-detail-img" src="" alt="" onclick="openLightbox(this.src, this.alt)" style="width: 135px; height: 170px; object-fit: contain; object-position: top center; background-color: #E8E2C8; border-radius: 10px; border: 2px solid var(--gold-border); filter: sepia(12%); cursor: zoom-in; display: none;">
+        <div style="flex: 1; min-width: 220px;">
+          <h2 id="fig-detail-name" style="font-size: 1.65rem; line-height: 1.2;">Ім'я</h2>
+          <p id="fig-detail-role" style="color: var(--accent-fig); font-weight: 600; margin-top: 4px;">Посада</p>
+        </div>
+      </div>
+      <div class="detail-body rich-text" id="fig-detail-bio"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО 5: Тестування -->
+  <div class="modal-overlay" id="quiz-modal">
+    <div class="mandate-card quiz-modal">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <span class="badge-info" id="quiz-category-badge">Тестування</span>
+          <span class="badge-info" id="quiz-type-badge" style="display: none; background: var(--badge-petrol);">Напрям</span>
+        </div>
+        <button class="btn btn-outline" style="padding: 6px 12px;" onclick="closeModal('quiz-modal')">✕ Вийти</button>
+      </div>
+
+      <div id="quiz-active-area">
+        <div style="display: flex; justify-content: space-between; font-size: 0.86rem; color: var(--text-muted); margin-top: 12px;">
+          <span id="quiz-counter">Питання 1 з 10</span>
+          <span id="quiz-score-live">Правильних: 0</span>
+        </div>
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="quiz-progress-fill" style="width: 0%;"></div>
+        </div>
+
+        <div id="quiz-image-box" class="detail-media" style="display: none;"></div>
+        <div class="quiz-question" id="quiz-question-text">Текст питання</div>
+        <div class="quiz-options" id="quiz-options-box"></div>
+        <div class="quiz-explanation" id="quiz-explanation-box"></div>
+
+        <div style="display: flex; justify-content: flex-end;">
+          <button class="btn btn-primary" id="quiz-next-btn" style="display: none;" onclick="nextQuizQuestion()">
+            Наступне питання →
+          </button>
+        </div>
+      </div>
+
+      <div id="quiz-result-area" style="display: none;"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО 6: Вхід у режим вчителя -->
+  <div class="modal-overlay" id="teacher-login-modal">
+    <div class="mandate-card teacher-login-modal">
+      <h3 style="font-size: 1.35rem; margin-bottom: 6px;">Режим вчителя</h3>
+      <p style="font-size: 0.86rem; color: var(--text-muted);">
+        Введіть код доступу для вільного перегляду всіх етапів та карток без обмежень.
+      </p>
+      <input type="password" id="teacher-pass-input" class="teacher-pass-input" placeholder="•••••" onkeydown="if(event.key==='Enter') verifyTeacherPassword()">
+      <div id="teacher-login-error" style="color: var(--wrong-text); font-size: 0.82rem; min-height: 18px; margin-bottom: 10px;"></div>
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <button class="btn btn-outline" onclick="closeModal('teacher-login-modal')">Скасувати</button>
+        <button class="btn btn-primary" id="teacher-submit-btn" onclick="verifyTeacherPassword()">Увійти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО 7: Підтвердження скидання прогресу -->
+  <div class="modal-overlay" id="reset-confirm-modal">
+    <div class="mandate-card teacher-login-modal" style="max-width: 430px;">
+      <h3 style="font-size: 1.35rem; margin-bottom: 8px;">Скинути прогрес перегляду?</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 18px; line-height: 1.5;">
+        Усі позначки про опрацьовані картки подій будуть видалені, і етапи знову доведеться проходити послідовно з першої події.
+      </p>
+      <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <button class="btn btn-outline" onclick="closeModal('reset-confirm-modal')">Скасувати</button>
+        <button class="btn btn-primary" style="background-color: #105666; border-color: #B89F5D;" onclick="confirmResetProgress()">
+          Так, очистити прогрес
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЛАЙТБОКС ДЛЯ РОЗГОРТАННЯ ФОТО НА ВЕСЬ ЕКРАН -->
+  <div class="lightbox-overlay" id="image-lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">✕ Згорнути</button>
+    <img id="lightbox-img" src="" alt="Збільшене зображення" onclick="event.stopPropagation()">
+    <div id="lightbox-caption" class="lightbox-caption" style="display: none;" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // НАЛАШТУВАННЯ ПРОЄКТУ
+    // =========================================================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbwOmgD-GGwpe9MfypKZ73JQGVCR8Q-Gd3hB4jrAQ1Xsez7dM-Ah2xoJ8r4RnVzXYjA0/exec";
+
+    // true  -> для учнів (olga-gerinburg): поступове відкриття за таблицею + послідовний перегляд карток
+    // false -> для колег (olvicy): усі етапи, події та тести відкриті одразу
+    const GRADUAL_MODE = true;
+
+    const TEACHER_SESSION_KEY = "ukr_rev_teacher_unlocked_v1";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let teacherUnlocked = sessionStorage.getItem(TEACHER_SESSION_KEY) === '1';
+
+    function hasFullAccess() {
+      return !GRADUAL_MODE || teacherUnlocked || urlParams.get('mode') === 'full' || urlParams.get('admin') === '1';
+    }
+
+    // Стилізовані векторні SVG-іконки (виразний геральдичний лев ЗУНР у профіль + Тризуб + Тамга + Глобус)
+    const ICONS = {
+      lockSmall: `<svg width="15" height="16" viewBox="0 0 20 22" fill="none" style="vertical-align:-2px;margin-right:5px;">
+        <path d="M5.5 9V6.5C5.5 4 7.5 2 10 2C12.5 2 14.5 4 14.5 6.5V9" stroke="#2B5243" stroke-width="2" stroke-linecap="round"/>
+        <rect x="3" y="9" width="14" height="11" rx="2.5" fill="#B89F5D" stroke="#0A3323" stroke-width="1.5"/>
+        <circle cx="10" cy="13.5" r="1.4" fill="#0A3323"/>
+        <path d="M10 14.5V17" stroke="#0A3323" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>`,
+
+      lockLarge: `<svg width="46" height="50" viewBox="0 0 48 52" fill="none">
+        <path d="M14 22V15C14 9.5 18.5 5 24 5C29.5 5 34 9.5 34 15V22" stroke="#556F30" stroke-width="3.5" stroke-linecap="round"/>
+        <rect x="8" y="21" width="32" height="26" rx="5" fill="#EFE6C4" stroke="#B89F5D" stroke-width="2.5"/>
+        <rect x="12" y="25" width="24" height="18" rx="3" stroke="#0A3323" stroke-width="1" stroke-opacity="0.35"/>
+        <circle cx="24" cy="32" r="2.8" fill="#0A3323"/>
+        <path d="M24 34.5V39.5" stroke="#0A3323" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>`,
+
+      hourglass: `<svg width="48" height="54" viewBox="0 0 48 54" fill="none">
+        <rect x="9" y="4" width="30" height="4.5" rx="2" fill="#556F30" stroke="#0A3323" stroke-width="1.4"/>
+        <rect x="9" y="45.5" width="30" height="4.5" rx="2" fill="#556F30" stroke="#0A3323" stroke-width="1.4"/>
+        <line x1="13" y1="8.5" x2="13" y2="45.5" stroke="#B89F5D" stroke-width="2.2"/>
+        <line x1="35" y1="8.5" x2="35" y2="45.5" stroke="#B89F5D" stroke-width="2.2"/>
+        <path d="M16 9H32C32 18 26.5 23 24 27C26.5 31 32 36 32 45H16C16 36 21.5 31 24 27C21.5 23 16 18 16 9Z" fill="#FFFDF7" stroke="#0A3323" stroke-width="1.6"/>
+        <path d="M18.5 16H29.5C28.5 20.5 25.5 23.5 24 25.5C22.5 23.5 19.5 20.5 18.5 16Z" fill="#B89F5D"/>
+        <path d="M17.5 44.5C18.5 39.5 21.5 37.5 24 37.5C26.5 37.5 29.5 39.5 30.5 44.5H17.5Z" fill="#B89F5D"/>
+        <line x1="24" y1="27" x2="24" y2="38" stroke="#B89F5D" stroke-width="1.4" stroke-dasharray="2 2"/>
+      </svg>`,
+
+      scrollSeal: `<svg width="50" height="50" viewBox="0 0 52 52" fill="none">
+        <path d="M13 10C13 7.8 14.8 6 17 6H37C39.2 6 41 7.8 41 10V40C41 42.2 39.2 44 37 44H15C12.8 44 11 42.2 11 40V14" fill="#FFFDF7" stroke="#0A3323" stroke-width="1.8"/>
+        <path d="M11 10C11 7.8 12.8 6 15 6C17.2 6 19 7.8 19 10V14H11V10Z" fill="#EFE6C4" stroke="#0A3323" stroke-width="1.6"/>
+        <line x1="22" y1="16" x2="35" y2="16" stroke="#556F30" stroke-width="2" stroke-linecap="round"/>
+        <line x1="22" y1="22" x2="35" y2="22" stroke="#556F30" stroke-width="2" stroke-linecap="round"/>
+        <line x1="22" y1="28" x2="30" y2="28" stroke="#556F30" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="35" cy="36" r="7" fill="#701414" stroke="#B89F5D" stroke-width="1.6"/>
+        <circle cx="35" cy="36" r="4" stroke="#F7F4D5" stroke-width="1" stroke-opacity="0.7"/>
+      </svg>`,
+
+      cameoSilhouette: `<svg width="92" height="112" viewBox="0 0 92 112" fill="none">
+        <ellipse cx="46" cy="56" rx="36" ry="46" fill="#F7F4D5" stroke="#B89F5D" stroke-width="2.5"/>
+        <ellipse cx="46" cy="56" rx="31" ry="41" stroke="#0A3323" stroke-width="1" stroke-opacity="0.3" stroke-dasharray="3 2"/>
+        <circle cx="46" cy="43" r="12" fill="#556F30" fill-opacity="0.75"/>
+        <path d="M26 82C29 67 36.5 60 46 60C55.5 60 63 67 66 82" fill="#556F30" fill-opacity="0.75"/>
+      </svg>`,
+
+      nmtSealHtml: `<span class="nmt-seal" title="Латунний гриф: обов'язково знати на НМТ">НМТ</span>`,
+
+      /* Виразний геральдичний лев ЗУНР, що спинається на скелю (у профіль ліворуч, із гривою, короною та піднятими лапами) */
+      zunrLion: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="14" fill="#105666" stroke="#B89F5D" stroke-width="1.5"/>
+        <!-- Скеля праворуч внизу -->
+        <path d="M20.5 24.5L23.5 18.5L25.5 21V24.5H20.5Z" fill="#B89F5D"/>
+        <!-- Хвіст лева -->
+        <path d="M20 19C22.5 18 24 15.5 23 13C22.3 11.4 20.5 11.5 20.2 12.8" stroke="#F7F4D5" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- Тулуб, грива та голова лева -->
+        <path d="M12.5 8.5L13.5 6.8L14.8 8L16 6.8L17 8.5C18.8 9.2 19.6 11 19 13C18.6 14.3 19.2 16 19.6 18.2L21.5 23.5H19L17.4 19.2L15.4 19.5L14.2 24.2H11.8L13.2 17.5C12.2 16.4 11.8 14.8 12.2 13.4L8.5 14.2L8 12.4L11.8 11.2L9.2 9.4L10.3 8L12.5 8.5Z" fill="#F7F4D5"/>
+      </svg>`,
+
+      crimeaTamga: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="14" fill="#105666" stroke="#B89F5D" stroke-width="1.5"/>
+        <path d="M9.5 9.5H22.5V18.5H24.8V21H20V12H17.3V21.5H19.4V24H12.6V21.5H14.7V12H12V21H7.2V18.5H9.5V9.5Z" fill="#F7F4D5"/>
+      </svg>`,
+
+      worldGlobe: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="14" fill="#556F30" stroke="#B89F5D" stroke-width="1.5"/>
+        <circle cx="16" cy="14.5" r="7.5" stroke="#F7F4D5" stroke-width="1.5"/>
+        <ellipse cx="16" cy="14.5" rx="3.4" ry="7.5" stroke="#F7F4D5" stroke-width="1.2"/>
+        <line x1="8.5" y1="14.5" x2="23.5" y2="14.5" stroke="#F7F4D5" stroke-width="1.2"/>
+        <path d="M12 24.5H20M16 22V24.5" stroke="#F7F4D5" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>`,
+
+      ukrTridentSmall: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="14" fill="#105666" stroke="#B89F5D" stroke-width="1.5"/>
+        <path d="M16 6L17.5 11V21.5L16 25L14.5 21.5V11L16 6ZM10 9.5L12 12V18.5C12 20 13.3 21 15 21V22.8C11.8 22.8 10 21 10 18V9.5ZM22 9.5L20 12V18.5C20 20 18.7 21 17 21V22.8C20.2 22.8 22 21 22 18V9.5ZM11.5 15.8H20.5V17.4H11.5V15.8Z" fill="#F7F4D5"/>
+      </svg>`
+    };
+
+    const STAGES_META = [
+      {
+        num: 1,
+        dates: "Березень 1917 — Квітень 1918 рр.",
+        title: "Доба Української Центральної Ради",
+        desc: "Створення УЦР, чотири Універсали, проголошення УНР, бій під Крутами, Берестейський мир та перша війна з більшовиками."
+      },
+      {
+        num: 2,
+        dates: "29 квітня — 14 грудня 1918 р.",
+        title: "Гетьманат Павла Скоропадського",
+        desc: "Проголошення Української Держави, консервативний курс, розбудова науки, освіти та фінансів, аграрні суперечності й залежність від союзників."
+      },
+      {
+        num: 3,
+        dates: "Грудень 1918 — Листопад 1921 рр.",
+        title: "Доба Директорії УНР",
+        desc: "Антигетьманське повстання, відновлення УНР, Акт Злуки із ЗУНР, війна на кілька фронтів, Зимові походи та поділ українських земель."
+      }
+    ];
+
+    const FINAL_TEST_TYPES = [
+      { id: 'Всі', label: 'Усі напрями' },
+      { id: 'Постаті', label: 'Постаті' },
+      { id: 'Джерела', label: 'Джерела' },
+      { id: 'Події', label: 'Події' },
+      { id: 'Карти', label: 'Карти' }
+    ];
+
+    let appData = {
+      settings: {},
+      events: [],
+      figures: [],
+      tests: []
+    };
+
+    const STORAGE_KEY = 'ukr_rev_viewed_events_v5';
+    let viewedEvents = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+
+    let currentStageNum = 1;
+    let currentBranchContext = null;
+    let currentOpenedEvent = null;
+    let masterFilterLine = 'ALL';
+    let selectedFinalTestType = 'Всі';
+
+    let quizState = {
+      category: '',
+      typeFilter: 'Всі',
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      answered: false,
+      startTime: null
+    };
+
+    // =========================================================================
+    // ДОПОМІЖНА ФУНКЦІЯ ДЛЯ МНОЖИННИХ ЗНАЧЕНЬ ЧЕРЕЗ КОМУ ("1, 3" / "Джерела, Події")
+    // =========================================================================
+    function parseTagList(rawVal) {
+      return String(rawVal || '')
+        .split(',')
+        .map(item => item.trim())
+        .filter(Boolean);
+    }
+
+    function matchesTag(rawVal, targetTag) {
+      const targetLower = String(targetTag || '').trim().toLowerCase();
+      return parseTagList(rawVal).some(tag => tag.toLowerCase() === targetLower);
+    }
+
+    // =========================================================================
+    // РЕЖИМ ВЧИТЕЛЯ (БЕЗПЕЧНА ПЕРЕВІРКА ПАРОЛЯ ЧЕРЕЗ GOOGLE APPS SCRIPT)
+    // =========================================================================
+    function handleTeacherButtonClick() {
+      if (teacherUnlocked) {
+        teacherUnlocked = false;
+        sessionStorage.removeItem(TEACHER_SESSION_KEY);
+        applyTeacherModeUI();
+        return;
+      }
+      document.getElementById('teacher-pass-input').value = '';
+      document.getElementById('teacher-login-error').textContent = '';
+      document.getElementById('teacher-login-modal').classList.add('active');
+      setTimeout(() => document.getElementById('teacher-pass-input').focus(), 80);
+    }
+
+    async function verifyTeacherPassword() {
+      const input = document.getElementById('teacher-pass-input').value.trim();
+      const errEl = document.getElementById('teacher-login-error');
+      const submitBtn = document.getElementById('teacher-submit-btn');
+
+      if (!input) {
+        errEl.textContent = 'Введіть код доступу.';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Перевірка...';
+      errEl.textContent = '';
+
+      try {
+        const checkUrl = `${API_URL}?action=checkTeacher&pass=${encodeURIComponent(input)}`;
+        const resp = await fetch(checkUrl);
+        const resData = await resp.json();
+
+        if (resData && resData.valid === true) {
+          teacherUnlocked = true;
+          sessionStorage.setItem(TEACHER_SESSION_KEY, '1');
+          closeModal('teacher-login-modal');
+          applyTeacherModeUI();
+        } else {
+          errEl.textContent = 'Невірний код доступу.';
+        }
+      } catch (err) {
+        errEl.textContent = 'Помилка з\'єднання із сервером.';
+        console.error(err);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Увійти';
+      }
+    }
+
+    function applyTeacherModeUI() {
+      const btn = document.getElementById('teacher-mode-btn');
+      const label = document.getElementById('teacher-btn-label');
+      if (teacherUnlocked) {
+        btn.classList.add('active');
+        label.textContent = 'Режим вчителя (активний)';
+      } else {
+        btn.classList.remove('active');
+        label.textContent = 'Режим вчителя';
+      }
+      renderStages();
+      renderFinalTestSection();
+      updateMasterButtonVisibility();
+      if (document.getElementById('stage-modal').classList.contains('active')) {
+        renderMainTimeline(currentStageNum);
+      }
+      if (currentBranchContext && document.getElementById('branch-modal').classList.contains('active')) {
+        renderBranchTimeline(currentBranchContext.stageNum, currentBranchContext.lineName);
+      }
+    }
+
+    // =========================================================================
+    // ФОРМАТУВАННЯ БАГАТОГО ТЕКСТУ (**жирний**, *курсив*, списки через "- ")
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatInlineMarkdown(escapedStr) {
+      return escapedStr
+        .replace(/\[([^\]]+)\]\s*\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="caption-link" onclick="event.stopPropagation()">$1</a>')        .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>');
+    }
+
+    function renderRichText(rawText) {
+      const clean = String(rawText || '').trim();
+      if (!clean) return '';
+
+      const lines = clean.split(/\r?\n/);
+      let html = '';
+      let inList = false;
+
+      lines.forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          if (inList) {
+            html += '</ul>';
+            inList = false;
+          }
+          return;
+        }
+
+        const bulletMatch = trimmed.match(/^[-•*]\s+(.*)$/);
+        if (bulletMatch) {
+          if (!inList) {
+            html += '<ul>';
+            inList = true;
+          }
+          html += `<li>${formatInlineMarkdown(escapeHtml(bulletMatch[1]))}</li>`;
+        } else {
+          if (inList) {
+            html += '</ul>';
+            inList = false;
+          }
+          html += `<p>${formatInlineMarkdown(escapeHtml(trimmed))}</p>`;
+        }
+      });
+
+      if (inList) {
+        html += '</ul>';
+      }
+
+      return html;
+    }
+
+    // =========================================================================
+    // ПАРСИНГ І ФОРМАТУВАННЯ ДАТ (ВКЛЮЧНО З ДІАПАЗОНОМ ДНІВ В ОДНОМУ МІСЯЦІ)
+    // =========================================================================
+    const MONTHS_GENITIVE = [
+      '', 'січня', 'лютого', 'березня', 'квітня', 'травня', 'червня',
+      'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'
+    ];
+    const MONTHS_NOMINATIVE = [
+      '', 'Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
+      'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'
+    ];
+
+    function getDateSortKey(rawDate) {
+      const s = String(rawDate || '').trim();
+      const match = s.match(/^(\d{4})(?:[.\-\/](\d{1,2}))?(?:[.\-\/](\d{1,2}))?/);
+      if (match) {
+        const y = parseInt(match[1], 10);
+        const m = match[2] ? parseInt(match[2], 10) : 0;
+        const d = match[3] ? parseInt(match[3], 10) : 0;
+        return y * 10000 + m * 100 + d;
+      }
+      return 99999999;
+    }
+
+    function compareEventsByDate(a, b) {
+      const keyA = getDateSortKey(a['Дата']);
+      const keyB = getDateSortKey(b['Дата']);
+      if (keyA !== keyB) return keyA - keyB;
+      return Number(a['Порядок'] || 0) - Number(b['Порядок'] || 0);
+    }
+
+    function formatDisplayDate(rawDate) {
+      const s = String(rawDate || '').trim();
+      if (!s) return '';
+
+      const sameMonthDayRange = s.match(/^(\d{4})\.(\d{2})\.(\d{1,2})\s*[–—-]\s*(\d{1,2})(?!\.)(.*)$/);
+      if (sameMonthDayRange) {
+        const year = sameMonthDayRange[1];
+        const month = parseInt(sameMonthDayRange[2], 10);
+        const day1 = parseInt(sameMonthDayRange[3], 10);
+        const day2 = parseInt(sameMonthDayRange[4], 10);
+        const rest = sameMonthDayRange[5] || '';
+        const mGen = MONTHS_GENITIVE[month] || '';
+        return `${day1}–${day2} ${mGen} ${year} р.${rest}`.trim();
+      }
+
+      const rangeMatch = s.match(/^(\d{4})\.(\d{2})\s*[–—-]\s*(\d{4})\.(\d{2})(.*)$/);
+      if (rangeMatch) {
+        const y1 = rangeMatch[1];
+        const m1 = parseInt(rangeMatch[2], 10);
+        const y2 = rangeMatch[3];
+        const m2 = parseInt(rangeMatch[4], 10);
+        const rest = rangeMatch[5] || '';
+        const m1Name = MONTHS_NOMINATIVE[m1] || rangeMatch[2];
+        const m2Name = MONTHS_NOMINATIVE[m2] || rangeMatch[4];
+        if (y1 === y2) {
+          return `${m1Name} — ${m2Name.toLowerCase()} ${y1} р.${rest}`.trim();
+        }
+        return `${m1Name} ${y1} — ${m2Name.toLowerCase()} ${y2} р.${rest}`.trim();
+      }
+
+      const fullMatch = s.match(/^(\d{4})\.(\d{2})\.(\d{2})(.*)$/);
+      if (fullMatch) {
+        const year = fullMatch[1];
+        const month = parseInt(fullMatch[2], 10);
+        const day = parseInt(fullMatch[3], 10);
+        const rest = fullMatch[4] || '';
+        if (day === 0) {
+          const mNom = MONTHS_NOMINATIVE[month] || '';
+          return `${mNom} ${year} р.${rest}`.trim();
+        }
+        const mGen = MONTHS_GENITIVE[month] || '';
+        return `${day} ${mGen} ${year} р.${rest}`.trim();
+      }
+
+      const ymMatch = s.match(/^(\d{4})\.(\d{2})(.*)$/);
+      if (ymMatch) {
+        const year = ymMatch[1];
+        const month = parseInt(ymMatch[2], 10);
+        const rest = ymMatch[3] || '';
+        const mNom = MONTHS_NOMINATIVE[month] || '';
+        return `${mNom} ${year} р.${rest}`.trim();
+      }
+
+      return s;
+    }
+
+    function resolveImagePath(rawPath) {
+      const clean = String(rawPath || '').trim();
+      if (!clean) return '';
+      if (/^(https?:\/\/|data:|blob:|\.?\/)/i.test(clean)) {
+        return clean;
+      }
+      return `images/${clean}`;
+    }
+
+    // =========================================================================
+    // ЗАВАНТАЖЕННЯ ДАНИХ З GOOGLE ТАБЛИЦІ
+    // =========================================================================
+    async function initApp() {
+      try {
+        const response = await fetch(API_URL);
+        const data = await response.json();
+
+        if (data.status !== 'success') {
+          throw new Error('Помилка структури відповіді сервера');
+        }
+
+        appData.settings = data.settings || {};
+
+        appData.events = (data.events || [])
+          .filter(ev => isYes(ev['Статус']))
+          .sort(compareEventsByDate);
+
+        appData.figures = (data.figures || [])
+          .filter(fig => isYes(fig['Статус']));
+
+        appData.tests = (data.tests || [])
+          .filter(q => isYes(q['Статус']));
+
+        renderMasterFilterButtons();
+        applyTeacherModeUI();
+
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('app-content').style.display = 'block';
+      } catch (err) {
+        document.getElementById('loader').innerHTML = `
+          <div class="mandate-card" style="max-width: 520px; margin: 0 auto; padding: 28px; color: var(--text-main);">
+            <h3 style="font-size: 1.4rem; margin-bottom: 10px;">Не вдалося завантажити дані</h3>
+            <p style="font-size: 0.92rem; margin-bottom: 16px;">Перевірте підключення до інтернету або налаштування доступу Google Apps Script.</p>
+            <button class="btn btn-primary" onclick="location.reload()">Спробувати ще раз</button>
+          </div>
+        `;
+        console.error(err);
+      }
+    }
+
+    function isYes(val) {
+      return String(val || '').trim().toLowerCase() === 'так';
+    }
+
+    function isSettingOpen(key) {
+      if (hasFullAccess()) return true;
+      return isYes(appData.settings[key]);
+    }
+
+    function updateMasterButtonVisibility() {
+      const btn = document.getElementById('master-timeline-btn');
+      if (hasFullAccess()) {
+        btn.style.display = 'inline-flex';
+        return;
+      }
+      const allMain = appData.events.filter(e => getEventLine(e) === 'Основна');
+      const allThreeOpen = [1, 2, 3].every(n => isSettingOpen(`Етап_${n}_відкрито`));
+      const allViewed = allMain.length > 0 && allMain.every(e => viewedEvents.has(getEventId(e)));
+      btn.style.display = (allThreeOpen && allViewed) ? 'inline-flex' : 'none';
+    }
+
+    function getEventLine(ev) {
+      const line = String(ev['Лінія'] || 'Основна').trim();
+      return line || 'Основна';
+    }
+
+    function getEventId(ev) {
+      return `st${ev['Етап']}_ln${getEventLine(ev)}_dt${ev['Дата']}_${ev['Заголовок']}`;
+    }
+
+    // =========================================================================
+    // ГОЛОВНИЙ ЕКРАН (3 ЕТАПИ + ПІДСУМКОВИЙ ТЕСТ З ФІЛЬТРАЦІЄЮ)
+    // =========================================================================
+    function renderStages() {
+      const container = document.getElementById('stages-container');
+      container.innerHTML = '';
+
+      STAGES_META.forEach(stage => {
+        const isOpen = isSettingOpen(`Етап_${stage.num}_відкрито`);
+        const mainEvents = appData.events.filter(
+          e => Number(e['Етап']) === stage.num && getEventLine(e) === 'Основна'
+        );
+        const viewedCount = mainEvents.filter(e => viewedEvents.has(getEventId(e))).length;
+
+        const card = document.createElement('article');
+        card.className = `start-card stage-card ${isOpen ? 'interactive' : 'locked'}`;
+
+        if (isOpen) {
+          card.onclick = () => openStageWorkspace(stage.num);
+        }
+
+        card.innerHTML = `
+          <div>
+            <span class="stage-num">Етап ${stage.num}</span>
+            <div class="stage-dates">${stage.dates}</div>
+            <h3 class="stage-title">${stage.title}</h3>
+            <p class="stage-desc">${stage.desc}</p>
+          </div>
+          <div class="stage-footer">
+            ${
+              isOpen
+                ? `<span class="progress-pill">Опрацьовано: ${viewedCount} з ${mainEvents.length}</span>
+                   <span style="font-weight: 700; color: var(--bg-page);">Відкрити →</span>`
+                : `<span style="color: var(--text-muted); font-weight: 600;">${ICONS.lockSmall}Етап ще не відкрито</span>`
+            }
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function getFilteredFinalQuestions(typeFilter) {
+      const basePool = appData.tests.filter(q => String(q['Категорія']).trim() === 'Підсумковий');
+      if (!typeFilter || typeFilter === 'Всі') {
+        return basePool;
+      }
+      return basePool.filter(q => matchesTag(q['Тип'], typeFilter));
+    }
+
+    function selectFinalTestType(typeId) {
+      selectedFinalTestType = typeId;
+      renderFinalTestSection();
+    }
+
+    function renderFinalTestSection() {
+      const isOpen = isSettingOpen('Підсумковий_тест_відкрито');
+      const allFinalQuestions = getFilteredFinalQuestions('Всі');
+      const filteredQuestions = getFilteredFinalQuestions(selectedFinalTestType);
+
+      const btn = document.getElementById('start-final-test-btn');
+      const desc = document.getElementById('final-test-desc');
+      const filtersBox = document.getElementById('final-test-filters');
+
+      filtersBox.innerHTML = '';
+
+      if (!isOpen) {
+        btn.disabled = true;
+        btn.innerHTML = `${ICONS.lockSmall}Тестування тимчасово закрито`;
+        desc.textContent = 'Комплексна перевірка знань за всіма періодами Української революції (1917–1921 рр.). Оберіть тематичний напрям або пройдіть повний тест.';
+        return;
+      }
+
+      if (allFinalQuestions.length === 0) {
+        btn.disabled = true;
+        btn.textContent = 'Питання готуються...';
+        return;
+      }
+
+      FINAL_TEST_TYPES.forEach(t => {
+        const count = getFilteredFinalQuestions(t.id).length;
+        const chip = document.createElement('button');
+        chip.className = `quiz-type-chip ${selectedFinalTestType === t.id ? 'active' : ''}`;
+        chip.textContent = count > 5 ? `${t.label} (${count})` : t.label;
+        chip.disabled = count === 0;
+        chip.onclick = () => selectFinalTestType(t.id);
+        filtersBox.appendChild(chip);
+      });
+
+      if (filteredQuestions.length === 0 && selectedFinalTestType !== 'Всі') {
+        selectedFinalTestType = 'Всі';
+        renderFinalTestSection();
+        return;
+      }
+
+      btn.disabled = false;
+      btn.textContent = filteredQuestions.length > 5
+        ? `Розпочати тестування (${filteredQuestions.length} пит.) →`
+        : `Розпочати тестування →`;
+
+      desc.textContent = selectedFinalTestType === 'Всі'
+        ? `Комплексна перевірка знань за всіма періодами Української революції (1917–1921 рр.). Оберіть тематичний напрям або пройдіть повний тест.`
+        : `Тематична добірка узагальнювального тесту за напрямом «${selectedFinalTestType}».`;
+    }
+
+    // =========================================================================
+    // ВІКНО ЕТАПУ ТА ГОРИЗОНТАЛЬНА СТРІЧКА ЧАСУ
+    // =========================================================================
+    function openStageWorkspace(stageNum) {
+      currentStageNum = stageNum;
+      currentBranchContext = null;
+      const meta = STAGES_META.find(s => s.num === stageNum);
+      document.getElementById('ws-stage-title').textContent = `Етап ${stageNum}. ${meta.title}`;
+      document.getElementById('ws-stage-sub').textContent = meta.dates;
+
+      renderMainTimeline(stageNum);
+      document.getElementById('stage-modal').classList.add('active');
+    }
+
+    function getBranchEventUnlockState(stageNum, branchEv) {
+      if (hasFullAccess() || viewedEvents.has(getEventId(branchEv))) {
+        return { isUnlocked: true, requiredMainEvent: null };
+      }
+
+      const mainEvents = appData.events
+        .filter(e => Number(e['Етап']) === stageNum && getEventLine(e) === 'Основна')
+        .sort(compareEventsByDate);
+
+      const branchKey = getDateSortKey(branchEv['Дата']);
+
+      // Шукаємо всі основні події етапу, що відбулися до цієї події (або в ту саму дату)
+      const precedingMain = mainEvents.filter(mEv => getDateSortKey(mEv['Дата']) <= branchKey);
+
+      // Якщо подія відбулася раніше за найпершу основну подію етапу — вона доступна одразу
+      if (precedingMain.length === 0) {
+        return { isUnlocked: true, requiredMainEvent: null };
+      }
+
+      // Остання основна подія перед нею має бути переглянутою
+      const requiredMain = precedingMain[precedingMain.length - 1];
+      const isUnlocked = viewedEvents.has(getEventId(requiredMain));
+
+      return { isUnlocked, requiredMainEvent: requiredMain };
+    }
+
+    function getBranchMeta(lineName) {
+      if (lineName === 'ЗУНР') {
+        return {
+          icon: ICONS.zunrLion,
+          shortLabel: 'ЗУНР',
+          title: 'Західноукраїнська Народна Республіка',
+          sub: 'Державотворення на західноукраїнських землях'
+        };
+      }
+      if (lineName === 'Крим') {
+        return {
+          icon: ICONS.crimeaTamga,
+          shortLabel: 'Крим',
+          title: 'Кримськотатарський національний рух',
+          sub: 'Боротьба кримськотатарського народу за самовизначення'
+        };
+      }
+      return {
+        icon: ICONS.worldGlobe,
+        shortLabel: 'Світ',
+        title: 'Події за межами України',
+        sub: 'Міжнародний контекст і чинники впливу'
+      };
+    }
+
+    function createBranchMarkerElement(stageNum, lineName, branchEv, branchIdx, totalInLine) {
+      const meta = getBranchMeta(lineName);
+      const isViewed = viewedEvents.has(getEventId(branchEv));
+      const { isUnlocked, requiredMainEvent } = getBranchEventUnlockState(stageNum, branchEv);
+
+      const marker = document.createElement('div');
+      marker.className = `timeline-branch-marker ${!isUnlocked ? 'locked' : ''}`;
+
+      if (isUnlocked) {
+        marker.title = `${meta.shortLabel} (${formatDisplayDate(branchEv['Дата'])}): ${branchEv['Заголовок'] || ''}. Натисніть, щоб відкрити лінію «${meta.title}»`;
+        marker.onclick = () => openBranchWorkspace(stageNum, lineName, branchEv);
+      } else {
+        marker.title = 'Відкриється під час проходження основної лінії';
+      }
+
+      const statusSymbol = !isUnlocked ? '🔒' : (isViewed ? '✓' : '●');
+
+      marker.innerHTML = `
+        <div class="branch-marker-medallion">${meta.icon}</div>
+        <div class="branch-marker-tag">${meta.shortLabel}</div>
+        <div class="branch-marker-count">${statusSymbol} ${branchIdx + 1}/${totalInLine}</div>
+      `;
+      return marker;
+    }
+
+    function renderMainTimeline(stageNum) {
+      const track = document.getElementById('timeline-track');
+      track.innerHTML = '';
+
+      const mainEvents = appData.events
+        .filter(e => Number(e['Етап']) === stageNum && getEventLine(e) === 'Основна')
+        .sort(compareEventsByDate);
+
+      const viewedCount = mainEvents.filter(e => viewedEvents.has(getEventId(e))).length;
+
+      document.getElementById('ws-progress-text').textContent =
+        `Опрацьовано основних подій: ${viewedCount} з ${mainEvents.length}`;
+
+      const branchMarkersToPlace = [];
+      ['Світ', 'ЗУНР', 'Крим'].forEach(lineName => {
+        const bEvents = appData.events
+          .filter(e => Number(e['Етап']) === stageNum && getEventLine(e) === lineName)
+          .sort(compareEventsByDate);
+        bEvents.forEach((bEv, bIdx) => {
+          branchMarkersToPlace.push({
+            lineName,
+            ev: bEv,
+            idx: bIdx,
+            total: bEvents.length,
+            sortKey: getDateSortKey(bEv['Дата']),
+            placed: false
+          });
+        });
+      });
+      branchMarkersToPlace.sort((a, b) => a.sortKey - b.sortKey);
+
+      mainEvents.forEach((ev, idx) => {
+        const evSortKey = getDateSortKey(ev['Дата']);
+
+        branchMarkersToPlace.forEach(bNode => {
+          if (!bNode.placed && bNode.sortKey <= evSortKey) {
+            const el = createBranchMarkerElement(stageNum, bNode.lineName, bNode.ev, bNode.idx, bNode.total);
+            if (el) track.appendChild(el);
+            bNode.placed = true;
+          }
+        });
+
+        const evId = getEventId(ev);
+        const isViewed = viewedEvents.has(evId);
+        const isNmt = isYes(ev['НМТ']);
+
+        const prevEvent = idx > 0 ? mainEvents[idx - 1] : null;
+        const isUnlocked = hasFullAccess() || idx === 0 || isViewed || (prevEvent && viewedEvents.has(getEventId(prevEvent)));
+
+        const item = document.createElement('div');
+        item.className = `timeline-item ${isViewed ? 'completed' : ''} ${!isUnlocked ? 'locked' : ''}`;
+
+        item.innerHTML = `
+          <div class="timeline-dot"></div>
+          <div class="mandate-card event-card">
+            <div>
+              <div class="event-date">
+                <span>${formatDisplayDate(ev['Дата'])}</span>
+                <span class="event-date-right">
+                  ${isNmt ? ICONS.nmtSealHtml : ''}
+                  <span>#${idx + 1}</span>
+                </span>
+              </div>
+              <h3 class="event-title">${ev['Заголовок'] || ''}</h3>
+            </div>
+            <div class="event-status-bar">
+              ${
+                !isUnlocked
+                  ? `<span style="color: var(--text-muted);">${ICONS.lockSmall}Спочатку перегляньте подію #${idx}</span>`
+                  : isViewed
+                    ? `<span style="color: var(--correct-border);">✓ Переглянуто</span><span style="color: var(--bg-page);">Розгорнути →</span>`
+                    : `<span style="color: var(--accent-fig);">● Доступно</span><span style="color: var(--bg-page);">Розгорнути →</span>`
+              }
+            </div>
+          </div>
+        `;
+
+        if (isUnlocked) {
+          item.querySelector('.event-card').onclick = () => openEventDetail(ev, idx, mainEvents.length, null);
+        }
+
+        track.appendChild(item);
+      });
+
+      branchMarkersToPlace.forEach(bNode => {
+        if (!bNode.placed) {
+          const el = createBranchMarkerElement(stageNum, bNode.lineName, bNode.ev, bNode.idx, bNode.total);
+          if (el) track.appendChild(el);
+          bNode.placed = true;
+        }
+      });
+
+      // Фінальна картка на стрічці часу — перехід до тесту етапу
+      const isTestOpenInSheet = isSettingOpen(`Тест_${stageNum}_відкрито`);
+      const stageQuestions = appData.tests.filter(q => String(q['Категорія']).trim() === `Етап ${stageNum}`);
+      const allEventsViewed = mainEvents.length > 0 && viewedCount === mainEvents.length;
+      const canStartStageTest = isTestOpenInSheet && stageQuestions.length > 0 && (hasFullAccess() || allEventsViewed);
+
+      const endCard = document.createElement('div');
+      endCard.className = 'timeline-end-card mandate-card';
+
+      if (!isTestOpenInSheet) {
+        endCard.innerHTML = `
+          <div style="margin-bottom: 12px;">${ICONS.hourglass}</div>
+          <h3 style="font-size: 1.28rem; margin-bottom: 8px;">Матеріали етапу доповнюються</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">
+            Тестування за цей етап стане доступним після опрацювання всіх подій на уроках.
+          </p>
+        `;
+      } else if (!canStartStageTest && stageQuestions.length > 0) {
+        endCard.innerHTML = `
+          <div style="margin-bottom: 12px;">${ICONS.lockLarge}</div>
+          <h3 style="font-size: 1.28rem; margin-bottom: 8px;">Тест етапу заблоковано</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">
+            Щоб відкрити перевірку знань (${stageQuestions.length} пит.), послідовно перегляньте всі картки подій на цій стрічці часу.
+          </p>
+          <span class="badge-info">Переглянуто: ${viewedCount} з ${mainEvents.length}</span>
+        `;
+      } else if (stageQuestions.length > 0) {
+        endCard.innerHTML = `
+          <div style="margin-bottom: 12px;">${ICONS.scrollSeal}</div>
+          <h3 style="font-size: 1.32rem; margin-bottom: 8px;">Перевірка знань: Етап ${stageNum}</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
+            Ви опрацювали всі події етапу. Пройдіть короткий тест (${stageQuestions.length} запитань) та зробіть скриншот результату.
+          </p>
+          <button class="btn btn-primary" onclick="startQuiz('Етап ${stageNum}', 'Всі')">
+            Пройти тест етапу →
+          </button>
+        `;
+      } else {
+        endCard.innerHTML = `
+          <div style="margin-bottom: 12px;">${ICONS.hourglass}</div>
+          <h3 style="font-size: 1.25rem; margin-bottom: 6px;">Кінець стрічки часу</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">Питання тесту для цього етапу ще додаються.</p>
+        `;
+      }
+
+      track.appendChild(endCard);
+    }
+
+    // =========================================================================
+    // ВІКНО ПАРАЛЕЛЬНОЇ ЛІНІЇ (ЗУНР / КРИМ / СВІТ)
+    // =========================================================================
+    function openBranchWorkspace(stageNum, lineName, targetEvent = null) {
+      currentBranchContext = { stageNum, lineName };
+      const meta = getBranchMeta(lineName);
+
+      document.getElementById('branch-header-emblem').innerHTML = meta.icon;
+      document.getElementById('branch-ws-title').textContent = meta.title;
+      document.getElementById('branch-ws-sub').textContent = meta.sub;
+
+      renderBranchTimeline(stageNum, lineName, targetEvent);
+      document.getElementById('branch-modal').classList.add('active');
+    }
+
+    function renderBranchTimeline(stageNum, lineName, targetEvent = null) {
+      const track = document.getElementById('branch-timeline-track');
+      track.innerHTML = '';
+      let targetCardEl = null;
+
+      const branchEvents = appData.events
+        .filter(e => Number(e['Етап']) === stageNum && getEventLine(e) === lineName)
+        .sort(compareEventsByDate);
+
+      const viewedCount = branchEvents.filter(e => viewedEvents.has(getEventId(e))).length;
+
+      document.getElementById('branch-progress-text').textContent =
+        `Опрацьовано подій: ${viewedCount} з ${branchEvents.length}`;
+
+      branchEvents.forEach((ev, idx) => {
+        const evId = getEventId(ev);
+        const isViewed = viewedEvents.has(evId);
+        const isNmt = isYes(ev['НМТ']);
+
+        const { isUnlocked } = getBranchEventUnlockState(stageNum, ev);
+        const lockReason = 'Відкриється під час проходження основної лінії';
+
+        const item = document.createElement('div');
+        item.className = `timeline-item ${isViewed ? 'completed' : ''} ${!isUnlocked ? 'locked' : ''}`;
+
+        item.innerHTML = `
+          <div class="timeline-dot"></div>
+          <div class="mandate-card event-card">
+            <div>
+              <div class="event-date">
+                <span>${formatDisplayDate(ev['Дата'])}</span>
+                <span class="event-date-right">
+                  ${isNmt ? ICONS.nmtSealHtml : ''}
+                  <span>#${idx + 1}</span>
+                </span>
+              </div>
+              <h3 class="event-title">${ev['Заголовок'] || ''}</h3>
+            </div>
+            <div class="event-status-bar">
+              ${
+                !isUnlocked
+                  ? `<span style="color: var(--text-muted); line-height: 1.3;">${ICONS.lockSmall}${lockReason}</span>`
+                  : isViewed
+                    ? `<span style="color: var(--correct-border);">✓ Переглянуто</span><span style="color: var(--bg-page);">Розгорнути →</span>`
+                    : `<span style="color: var(--accent-fig);">● Доступно</span><span style="color: var(--bg-page);">Розгорнути →</span>`
+              }
+            </div>
+          </div>
+        `;
+
+        if (isUnlocked) {
+          item.querySelector('.event-card').onclick = () => openEventDetail(ev, idx, branchEvents.length, lineName);
+        }
+
+        if (targetEvent && getEventId(ev) === getEventId(targetEvent)) {
+          targetCardEl = item;
+        }
+
+        track.appendChild(item);
+      });
+
+      if (targetCardEl) {
+        setTimeout(() => {
+          targetCardEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }, 60);
+      }
+    }
+
+    // =========================================================================
+    // ЗВЕДЕНА СИНХРОНІСТИЧНА СТРІЧКА ЧАСУ (БЕЗ ЕМОДЗІ — ЛИШЕ ВЕКТОРНІ SVG)
+    // =========================================================================
+    function renderMasterFilterButtons() {
+      const container = document.getElementById('master-filters');
+      if (!container) return;
+
+      const filters = [
+        { line: 'ALL', icon: '', label: 'Усі лінії разом' },
+        { line: 'Основна', icon: ICONS.ukrTridentSmall, label: 'Основна лінія (УНР / Гетьманат)' },
+        { line: 'ЗУНР', icon: ICONS.zunrLion, label: 'ЗУНР' },
+        { line: 'Крим', icon: ICONS.crimeaTamga, label: 'Кримський рух' },
+        { line: 'Світ', icon: ICONS.worldGlobe, label: 'Події у світі' }
+      ];
+
+      container.innerHTML = filters.map((f, idx) => `
+        <button class="master-chip ${idx === 0 ? 'active' : ''}" data-line="${f.line}" onclick="toggleMasterFilter('${f.line}', this)">
+          ${f.icon ? `<span class="icon-inline">${f.icon}</span>` : ''}
+          <span>${f.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function openMasterTimeline() {
+      masterFilterLine = 'ALL';
+      document.querySelectorAll('.master-chip').forEach((c, i) => c.classList.toggle('active', i === 0));
+      renderMasterTimeline();
+      document.getElementById('master-modal').classList.add('active');
+    }
+
+    function toggleMasterFilter(line, btnEl) {
+      masterFilterLine = line;
+      document.querySelectorAll('.master-chip').forEach(c => c.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderMasterTimeline();
+    }
+
+    function renderMasterTimeline() {
+      const track = document.getElementById('master-timeline-track');
+      track.innerHTML = '';
+
+      const allSorted = [...appData.events]
+        .filter(ev => masterFilterLine === 'ALL' || getEventLine(ev) === masterFilterLine)
+        .sort(compareEventsByDate);
+
+      document.getElementById('master-count-text').textContent = `Показано подій на осі часу: ${allSorted.length}`;
+
+      allSorted.forEach((ev, idx) => {
+        const line = getEventLine(ev);
+        const isNmt = isYes(ev['НМТ']);
+        let badgeIcon = ICONS.ukrTridentSmall;
+        let lineTitle = `Етап ${ev['Етап']} • Україна`;
+        if (line === 'ЗУНР') { badgeIcon = ICONS.zunrLion; lineTitle = `Етап ${ev['Етап']} • ЗУНР`; }
+        if (line === 'Крим') { badgeIcon = ICONS.crimeaTamga; lineTitle = `Етап ${ev['Етап']} • Крим`; }
+        if (line === 'Світ') { badgeIcon = ICONS.worldGlobe; lineTitle = `Етап ${ev['Етап']} • Світ`; }
+
+        const item = document.createElement('div');
+        item.className = 'timeline-item completed';
+
+        item.innerHTML = `
+          <div class="master-node-badge" title="${lineTitle}">${badgeIcon}</div>
+          <div class="mandate-card event-card">
+            <div>
+              <div class="event-date">
+                <span>${formatDisplayDate(ev['Дата'])}</span>
+                <span class="event-date-right">
+                  ${isNmt ? ICONS.nmtSealHtml : ''}
+                  <span class="badge-info" style="font-size: 0.7rem; padding: 2px 7px;">${lineTitle}</span>
+                </span>
+              </div>
+              <h3 class="event-title">${ev['Заголовок'] || ''}</h3>
+            </div>
+            <div class="event-status-bar">
+              <span style="color: var(--accent-fig);">${line}</span>
+              <span style="color: var(--bg-page);">Розгорнути →</span>
+            </div>
+          </div>
+        `;
+
+        item.querySelector('.event-card').onclick = () => openEventDetail(ev, idx, allSorted.length, line === 'Основна' ? null : line);
+        track.appendChild(item);
+      });
+    }
+
+    function scrollTimeline(offset, wrapperId) {
+      const wrapper = document.getElementById(wrapperId);
+      if (wrapper) wrapper.scrollBy({ left: offset, behavior: 'smooth' });
+    }
+
+    ['timeline-wrapper', 'branch-timeline-wrapper', 'master-timeline-wrapper'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('wheel', function (e) {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            this.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+      }
+    });
+
+    // =========================================================================
+    // РОЗГОРНУТА КАРТКА ПОДІЇ (ОХАЙНА ВЕРТИКАЛЬНА МІНІАТЮРА ПОРТРЕТА/ІЛЮСТРАЦІЇ)
+    // =========================================================================
+    function openEventDetail(ev, idx, total, branchLine) {
+      currentOpenedEvent = ev;
+      document.getElementById('ev-detail-date').textContent = formatDisplayDate(ev['Дата']);
+      document.getElementById('ev-detail-title').textContent = ev['Заголовок'] || '';
+      document.getElementById('ev-detail-step-info').textContent = `Подія ${idx + 1} з ${total}`;
+
+      const lineBadge = document.getElementById('ev-detail-line-badge');
+      if (branchLine) {
+        const names = { 'ЗУНР': 'Лінія: ЗУНР', 'Крим': 'Лінія: Кримський рух', 'Світ': 'Лінія: Всесвітня історія' };
+        lineBadge.textContent = names[branchLine] || `Лінія: ${branchLine}`;
+        lineBadge.style.display = 'inline-block';
+      } else {
+        lineBadge.style.display = 'none';
+      }
+
+      const nmtBadge = document.getElementById('ev-detail-nmt-badge');
+      nmtBadge.style.display = isYes(ev['НМТ']) ? 'inline-flex' : 'none';
+
+      const summaryBox = document.getElementById('ev-detail-summary-box');
+      const summaryText = String(ev['Коротко'] || '').trim();
+      const detailText = String(ev['Детально'] || '').trim();
+
+      if (summaryText) {
+        document.getElementById('ev-detail-summary-text').innerHTML = renderRichText(summaryText);
+        summaryBox.style.display = 'block';
+      } else {
+        summaryBox.style.display = 'none';
+      }
+
+      const contentWrap = document.getElementById('ev-detail-content-wrap');
+      contentWrap.innerHTML = '';
+
+      const photoUrl = resolveImagePath(ev['Фото']);
+      const photoCaption = String(ev['Підпис_фото'] || '').trim();
+      const bodyHtml = renderRichText(detailText);
+
+      if (photoUrl) {
+        const row = document.createElement('div');
+        row.className = 'detail-media-row';
+
+        const thumbCard = document.createElement('figure');
+        thumbCard.className = 'detail-media-thumb';
+        thumbCard.title = 'Натисніть, щоб розгорнути зображення на весь екран';
+        thumbCard.onclick = () => openLightbox(photoUrl, photoCaption);
+
+        const imgEl = document.createElement('img');
+        imgEl.src = photoUrl;
+        imgEl.alt = photoCaption || ev['Заголовок'] || '';
+        imgEl.loading = 'lazy';
+        imgEl.onload = () => {
+          if (imgEl.naturalWidth > imgEl.naturalHeight * 1.12) {
+            row.classList.add('landscape');
+            thumbCard.classList.add('landscape');
+          }
+        };
+
+        const zoomBadge = document.createElement('span');
+        zoomBadge.className = 'thumb-zoom-badge';
+        zoomBadge.textContent = '🔍 Збільшити';
+
+        thumbCard.appendChild(imgEl);
+        thumbCard.appendChild(zoomBadge);
+
+        if (photoCaption) {
+          const capEl = document.createElement('figcaption');
+          capEl.className = 'photo-museum-caption';
+          capEl.innerHTML = formatInlineMarkdown(escapeHtml(photoCaption));
+          thumbCard.appendChild(capEl);
+        }
+
+        const textDiv = document.createElement('div');
+        textDiv.className = 'detail-body rich-text';
+        textDiv.style.marginBottom = '0';
+        textDiv.innerHTML = bodyHtml;
+
+        row.appendChild(thumbCard);
+        row.appendChild(textDiv);
+        contentWrap.appendChild(row);
+      } else {
+        const textDiv = document.createElement('div');
+        textDiv.className = 'detail-body rich-text';
+        textDiv.innerHTML = bodyHtml;
+        contentWrap.appendChild(textDiv);
+      }
+
+      const quoteBox = document.getElementById('ev-detail-quote');
+      const quoteText = String(ev['Джерело_або_цитата'] || '').trim();
+      if (quoteText) {
+        quoteBox.innerHTML = renderRichText(quoteText);
+        quoteBox.style.display = 'block';
+      } else {
+        quoteBox.style.display = 'none';
+      }
+
+      const btn = document.getElementById('ev-complete-btn');
+      btn.textContent = idx + 1 < total
+        ? 'Ознайомлено → Відкрити наступну подію'
+        : 'Ознайомлено → Завершити перегляд';
+
+      document.getElementById('event-detail-modal').classList.add('active');
+    }
+
+    function completeCurrentEvent() {
+      if (currentOpenedEvent) {
+        viewedEvents.add(getEventId(currentOpenedEvent));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...viewedEvents]));
+      }
+      closeModal('event-detail-modal');
+
+      if (currentBranchContext) {
+        renderBranchTimeline(currentBranchContext.stageNum, currentBranchContext.lineName);
+      }
+      if (document.getElementById('stage-modal').classList.contains('active')) {
+        renderMainTimeline(currentStageNum);
+      }
+      renderStages();
+      updateMasterButtonVisibility();
+    }
+
+    // =========================================================================
+    // ГАЛЕРЕЯ ІСТОРИЧНИХ ПОСТАТЕЙ (ПІДТРИМКА КІЛЬКОХ ЕТАПІВ ЧЕРЕЗ КОМУ)
+    // =========================================================================
+    function formatSingleFigureStage(s) {
+      if (s === '1') return 'УЦР';
+      if (s === '2') return 'Гетьманат';
+      if (s === '3') return 'Директорія';
+      if (s === 'ЗУНР') return 'ЗУНР';
+      if (s === 'Крим') return 'Крим';
+      if (s === 'Світ') return 'Світ';
+      if (s === 'Всі') return '1917–1921';
+      return s || '1917–1921';
+    }
+
+    function formatFigureTags(rawStage) {
+      const tags = parseTagList(rawStage);
+      if (tags.length === 0) return '1917–1921';
+      return tags.map(formatSingleFigureStage).join(' • ');
+    }
+
+    function openFiguresModal() {
+      renderFiguresGrid('Всі');
+      document.querySelectorAll('.filter-tab').forEach((t, i) => t.classList.toggle('active', i === 0));
+      document.getElementById('figures-modal').classList.add('active');
+    }
+
+    function filterFigures(stageFilter, btnEl) {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderFiguresGrid(stageFilter);
+    }
+
+    function renderFiguresGrid(stageFilter) {
+      const grid = document.getElementById('figures-grid');
+      grid.innerHTML = '';
+
+      const filtered = appData.figures.filter(fig => {
+        if (stageFilter === 'Всі') return true;
+        const figTags = parseTagList(fig['Етап']);
+        return figTags.includes(stageFilter) || figTags.includes('Всі');
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p style="color: var(--text-muted); grid-column: 1/-1;">Для цього напрямку картки діячів ще готуються.</p>`;
+        return;
+      }
+
+      filtered.forEach(fig => {
+        const card = document.createElement('div');
+        card.className = 'figure-card';
+        const portrait = resolveImagePath(fig['Портрет']);
+        const tagLabel = formatFigureTags(fig['Етап']);
+        const isNmt = isYes(fig['НМТ']);
+
+        card.innerHTML = `
+          <div class="figure-badges-top">
+            ${isNmt ? ICONS.nmtSealHtml : '<span></span>'}
+            <span class="figure-tag-pill">${tagLabel}</span>
+          </div>
+          <div class="figure-portrait-wrap">
+            ${
+              portrait
+                ? `<img class="figure-portrait-img" src="${portrait}" alt="${fig['Ім\'я']}" loading="lazy">`
+                : ICONS.cameoSilhouette
+            }
+          </div>
+          <div class="figure-info">
+            <div class="figure-name">${fig['Ім\'я'] || ''}</div>
+            <div class="figure-years">${fig['Роки_життя'] || ''}</div>
+            <div class="figure-role">${fig['Посада_роль'] || ''}</div>
+          </div>
+        `;
+
+        card.onclick = () => openFigureDetail(fig);
+        grid.appendChild(card);
+      });
+    }
+
+    function openFigureDetail(fig) {
+      document.getElementById('fig-detail-years').textContent = fig['Роки_життя'] || 'Історичний діяч';
+      document.getElementById('fig-detail-tag').textContent = formatFigureTags(fig['Етап']);
+      document.getElementById('fig-detail-nmt-badge').style.display = isYes(fig['НМТ']) ? 'inline-flex' : 'none';
+      document.getElementById('fig-detail-name').textContent = fig['Ім\'я'] || '';
+      document.getElementById('fig-detail-role').textContent = fig['Посада_роль'] || '';
+      document.getElementById('fig-detail-bio').innerHTML = renderRichText(fig['Біографія'] || '');
+
+      const img = document.getElementById('fig-detail-img');
+      const portrait = resolveImagePath(fig['Портрет']);
+      if (portrait) {
+        img.src = portrait;
+        img.alt = `${fig['Ім\'я'] || ''} (${fig['Роки_життя'] || ''})`;
+        img.style.display = 'block';
+      } else {
+        img.style.display = 'none';
+      }
+
+      document.getElementById('figure-detail-modal').classList.add('active');
+    }
+
+    // =========================================================================
+    // СИСТЕМА ТЕСТУВАННЯ (З ПІДТРИМКОЮ ФІЛЬТРАЦІЇ ЗА КАТЕГОРІЯМИ / ТИПАМИ)
+    // =========================================================================
+    function startQuiz(category, typeFilter = 'Всі') {
+      let pool = appData.tests.filter(q => String(q['Категорія']).trim() === category);
+
+      if (typeFilter && typeFilter !== 'Всі') {
+        pool = pool.filter(q => matchesTag(q['Тип'], typeFilter));
+      }
+
+      if (pool.length === 0) return;
+
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+
+      quizState = {
+        category: category,
+        typeFilter: typeFilter,
+        questions: shuffled,
+        currentIndex: 0,
+        score: 0,
+        answered: false,
+        startTime: new Date()
+      };
+
+      document.getElementById('quiz-category-badge').textContent =
+        category === 'Підсумковий' ? 'Узагальнювальний тест' : `Тестування: ${category}`;
+
+      const typeBadge = document.getElementById('quiz-type-badge');
+      if (typeFilter && typeFilter !== 'Всі') {
+        typeBadge.textContent = `Напрям: ${typeFilter}`;
+        typeBadge.style.display = 'inline-block';
+      } else {
+        typeBadge.style.display = 'none';
+      }
+
+      document.getElementById('quiz-active-area').style.display = 'block';
+      document.getElementById('quiz-result-area').style.display = 'none';
+
+      renderQuizQuestion();
+      document.getElementById('quiz-modal').classList.add('active');
+    }
+
+    function renderQuizQuestion() {
+      const q = quizState.questions[quizState.currentIndex];
+      const total = quizState.questions.length;
+      quizState.answered = false;
+
+      document.getElementById('quiz-counter').textContent = `Питання ${quizState.currentIndex + 1} з ${total}`;
+      document.getElementById('quiz-score-live').textContent = `Правильних: ${quizState.score}`;
+      document.getElementById('quiz-progress-fill').style.width = `${(quizState.currentIndex / total) * 100}%`;
+
+      document.getElementById('quiz-question-text').textContent = q['Питання'] || '';
+
+      const imgBox = document.getElementById('quiz-image-box');
+      const qImg = resolveImagePath(q['Картинка']);
+      if (qImg) {
+        imgBox.innerHTML = `<img src="${qImg}" alt="Ілюстрація до запитання" onclick="openLightbox(this.src, '')">`;
+        imgBox.style.display = 'block';
+      } else {
+        imgBox.style.display = 'none';
+      }
+
+      const optionsBox = document.getElementById('quiz-options-box');
+      optionsBox.innerHTML = '';
+
+      const letters = ['А', 'Б', 'В', 'Г'];
+      letters.forEach(letter => {
+        const text = String(q[`Варіант_${letter}`] || '').trim();
+        if (!text) return;
+
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option-btn';
+        btn.dataset.letter = letter;
+        btn.innerHTML = `
+          <span class="quiz-option-letter">${letter}</span>
+          <span>${text}</span>
+        `;
+        btn.onclick = () => selectQuizAnswer(letter, btn);
+        optionsBox.appendChild(btn);
+      });
+
+      document.getElementById('quiz-explanation-box').style.display = 'none';
+      document.getElementById('quiz-next-btn').style.display = 'none';
+    }
+
+    function selectQuizAnswer(selectedLetter, clickedBtn) {
+      if (quizState.answered) return;
+      quizState.answered = true;
+
+      const q = quizState.questions[quizState.currentIndex];
+      const correctLetter = String(q['Правильна'] || '').trim().toUpperCase();
+      const allBtns = document.querySelectorAll('.quiz-option-btn');
+
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        const l = btn.dataset.letter;
+        if (l === correctLetter) {
+          btn.classList.add('correct');
+        } else if (l === selectedLetter && selectedLetter !== correctLetter) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      if (selectedLetter === correctLetter) {
+        quizState.score++;
+        document.getElementById('quiz-score-live').textContent = `Правильних: ${quizState.score}`;
+      }
+
+      const explanation = String(q['Пояснення'] || '').trim();
+      const expBox = document.getElementById('quiz-explanation-box');
+      if (explanation) {
+        expBox.innerHTML = `<strong>Історичний коментар:</strong> ${formatInlineMarkdown(escapeHtml(explanation))}`;
+        expBox.style.display = 'block';
+      }
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = quizState.currentIndex + 1 < quizState.questions.length
+        ? 'Наступне питання →'
+        : 'Завершити тестування ✓';
+      nextBtn.style.display = 'inline-flex';
+    }
+
+    function nextQuizQuestion() {
+      quizState.currentIndex++;
+      if (quizState.currentIndex < quizState.questions.length) {
+        renderQuizQuestion();
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function chooseAnotherQuizType() {
+      closeModal('quiz-modal');
+      const section = document.getElementById('final-test-section');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+    
+    function showQuizResults() {
+      document.getElementById('quiz-active-area').style.display = 'none';
+      const resultArea = document.getElementById('quiz-result-area');
+      resultArea.style.display = 'block';
+
+      const total = quizState.questions.length;
+      const percent = Math.round((quizState.score / total) * 100);
+      const grade12 = Math.max(1, Math.round((quizState.score / total) * 12));
+      const elapsedSec = Math.max(1, Math.round((new Date() - quizState.startTime) / 1000));
+      const mins = Math.floor(elapsedSec / 60);
+      const secs = elapsedSec % 60;
+      const nowStr = new Date().toLocaleString('uk-UA', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      const sectionLabel = quizState.typeFilter && quizState.typeFilter !== 'Всі'
+        ? `${quizState.category} (${quizState.typeFilter})`
+        : quizState.category;
+
+      resultArea.innerHTML = `
+        <div class="result-certificate">
+          <div class="result-score-circle">
+            <div class="result-percent">${percent}%</div>
+            <div class="result-fraction">${quizState.score} з ${total}</div>
+          </div>
+          <h2 style="font-size: 1.7rem; margin-bottom: 6px;">Тестування завершено!</h2>
+          <p style="color: var(--accent-fig); font-weight: 700; font-size: 1.05rem; margin-bottom: 14px;">
+            Орієнтовний бал (12-бальна шкала): ${grade12} / 12
+          </p>
+          <div style="background: rgba(16, 86, 102, 0.08); padding: 12px 16px; border-radius: 8px; font-size: 0.88rem; color: var(--text-muted); max-width: 440px; margin: 0 auto 20px;">
+            <div><strong>Розділ:</strong> ${sectionLabel}</div>
+            <div><strong>Час виконання:</strong> ${mins} хв ${secs} с</div>
+            <div><strong>Дата і час:</strong> ${nowStr}</div>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
+            Зробіть скриншот цього вікна для звіту вчителю.
+          </p>
+          <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-outline" onclick="startQuiz('${quizState.category}', '${quizState.typeFilter}')">Пройти ще раз</button>
+            ${quizState.category === 'Підсумковий'
+              ? `<button class="btn btn-outline" onclick="chooseAnotherQuizType()">Обрати інший напрям</button>`
+              : ''}
+            <button class="btn btn-primary" onclick="closeModal('quiz-modal')">Повернутися до матеріалів</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ЛАЙТБОКС (З МУЗЕЙНИМ ПІДПИСОМ) ТА ДОПОМІЖНІ ФУНКЦІЇ
+    // =========================================================================
+    function openLightbox(src, caption) {
+      if (!src) return;
+      document.getElementById('lightbox-img').src = src;
+      const capEl = document.getElementById('lightbox-caption');
+      const cleanCap = String(caption || '').trim();
+      if (cleanCap) {
+        capEl.innerHTML = formatInlineMarkdown(escapeHtml(cleanCap));
+        capEl.style.display = 'block';
+      } else {
+        capEl.style.display = 'none';
+      }
+      document.getElementById('image-lightbox').classList.add('active');
+    }
+
+    function closeLightbox() {
+      document.getElementById('image-lightbox').classList.remove('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+      if (id === 'branch-modal') {
+        currentBranchContext = null;
+      }
+    }
+
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+          closeModal(overlay.id);
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+      }
+    });
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function resetProgress() {
+      if (viewedEvents.size === 0) return; // Якщо прогрес і так порожній, нічого не питаємо
+      document.getElementById('reset-confirm-modal').classList.add('active');
+    }
+
+    function confirmResetProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+      viewedEvents.clear();
+      closeModal('reset-confirm-modal');
+      renderStages();
+      updateMasterButtonVisibility();
+      if (document.getElementById('stage-modal').classList.contains('active')) {
+        renderMainTimeline(currentStageNum);
+      }
+      if (currentBranchContext && document.getElementById('branch-modal').classList.contains('active')) {
+        renderBranchTimeline(currentBranchContext.stageNum, currentBranchContext.lineName);
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
