@@ -2333,8 +2333,8 @@
 
       const branchKey = getDateSortKey(branchEv['Дата']);
 
-      // Шукаємо всі основні події етапу, що відбулися до цієї події (або в ту саму дату)
-      const precedingMain = mainEvents.filter(mEv => getDateSortKey(mEv['Дата']) <= branchKey);
+      // Шукаємо основні події етапу, які стоять на стрічці часу раніше за цю подію (з урахуванням дати та Порядку)
+      const precedingMain = mainEvents.filter(mEv => compareEventsByDate(mEv, branchEv) < 0);
 
       // Якщо подія відбулася раніше за найпершу основну подію етапу — вона доступна одразу
       if (precedingMain.length === 0) {
