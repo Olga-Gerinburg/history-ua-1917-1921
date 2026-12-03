@@ -2146,14 +2146,11 @@
         appData.settings = data.settings || {};
 
         appData.events = (data.events || [])
-          .filter(ev => isYes(ev['Статус']))
           .sort(compareEventsByDate);
 
-        appData.figures = (data.figures || [])
-          .filter(fig => isYes(fig['Статус']));
+        appData.figures = (data.figures || []);
 
-        appData.tests = (data.tests || [])
-          .filter(q => isYes(q['Статус']));
+        appData.tests = (data.tests || []);
 
         renderMasterFilterButtons();
         applyTeacherModeUI();
@@ -2176,6 +2173,10 @@
       return String(val || '').trim().toLowerCase() === 'так';
     }
 
+    function isItemVisible(item) {
+      return isYes(item['Статус']) || hasFullAccess();
+    }
+
     function isSettingOpen(key) {
       if (hasFullAccess()) return true;
       return isYes(appData.settings[key]);
@@ -2187,7 +2188,7 @@
         btn.style.display = 'inline-flex';
         return;
       }
-      const allMain = appData.events.filter(e => getEventLine(e) === 'Основна');
+      const allMain = appData.events.filter(e => isItemVisible(e) && getEventLine(e) === 'Основна');
       const allThreeOpen = [1, 2, 3].every(n => isSettingOpen(`Етап_${n}_відкрито`));
       const allViewed = allMain.length > 0 && allMain.every(e => viewedEvents.has(getEventId(e)));
       btn.style.display = (allThreeOpen && allViewed) ? 'inline-flex' : 'none';
@@ -2212,7 +2213,7 @@
       STAGES_META.forEach(stage => {
         const isOpen = isSettingOpen(`Етап_${stage.num}_відкрито`);
         const mainEvents = appData.events.filter(
-          e => Number(e['Етап']) === stage.num && getEventLine(e) === 'Основна'
+          e => isItemVisible(e) && Number(e['Етап']) === stage.num && getEventLine(e) === 'Основна'
         );
         const viewedCount = mainEvents.filter(e => viewedEvents.has(getEventId(e))).length;
 
@@ -2245,7 +2246,7 @@
     }
 
     function getFilteredFinalQuestions(typeFilter) {
-      const basePool = appData.tests.filter(q => String(q['Категорія']).trim() === 'Підсумковий');
+      const basePool = appData.tests.filter(q => isItemVisible(q) && String(q['Категорія']).trim() === 'Підсумковий');
       if (!typeFilter || typeFilter === 'Всі') {
         return basePool;
       }
@@ -2327,8 +2328,8 @@
       }
 
       const mainEvents = appData.events
-        .filter(e => Number(e['Етап']) === stageNum && getEventLine(e) === 'Основна')
-        .sort(compareEventsByDate);
+      .filter(e => isItemVisible(e) && Number(e['Етап']) === stageNum && getEventLine(e) === 'Основна')
+      .sort(compareEventsByDate);
 
       const branchKey = getDateSortKey(branchEv['Дата']);
 
@@ -2402,8 +2403,8 @@
       track.innerHTML = '';
 
       const mainEvents = appData.events
-        .filter(e => Number(e['Етап']) === stageNum && getEventLine(e) === 'Основна')
-        .sort(compareEventsByDate);
+      .filter(e => isItemVisible(e) && Number(e['Етап']) === stageNum && getEventLine(e) === 'Основна')
+      .sort(compareEventsByDate);
 
       const viewedCount = mainEvents.filter(e => viewedEvents.has(getEventId(e))).length;
 
@@ -2413,8 +2414,8 @@
       const branchMarkersToPlace = [];
       ['Світ', 'ЗУНР', 'Крим'].forEach(lineName => {
         const bEvents = appData.events
-          .filter(e => Number(e['Етап']) === stageNum && getEventLine(e) === lineName)
-          .sort(compareEventsByDate);
+        .filter(e => isItemVisible(e) && Number(e['Етап']) === stageNum && getEventLine(e) === lineName)
+        .sort(compareEventsByDate);
         bEvents.forEach((bEv, bIdx) => {
           branchMarkersToPlace.push({
             lineName,
@@ -2491,7 +2492,7 @@
 
       // Фінальна картка на стрічці часу — перехід до тесту етапу
       const isTestOpenInSheet = isSettingOpen(`Тест_${stageNum}_відкрито`);
-      const stageQuestions = appData.tests.filter(q => String(q['Категорія']).trim() === `Етап ${stageNum}`);
+      const stageQuestions = appData.tests.filter(q => isItemVisible(q) && String(q['Категорія']).trim() === `Етап ${stageNum}`);
       const allEventsViewed = mainEvents.length > 0 && viewedCount === mainEvents.length;
       const canStartStageTest = isTestOpenInSheet && stageQuestions.length > 0 && (hasFullAccess() || allEventsViewed);
 
@@ -2558,8 +2559,8 @@
       let targetCardEl = null;
 
       const branchEvents = appData.events
-        .filter(e => Number(e['Етап']) === stageNum && getEventLine(e) === lineName)
-        .sort(compareEventsByDate);
+      .filter(e => isItemVisible(e) && Number(e['Етап']) === stageNum && getEventLine(e) === lineName)
+      .sort(compareEventsByDate);
 
       const viewedCount = branchEvents.filter(e => viewedEvents.has(getEventId(e))).length;
 
@@ -2662,8 +2663,8 @@
       track.innerHTML = '';
 
       const allSorted = [...appData.events]
-        .filter(ev => masterFilterLine === 'ALL' || getEventLine(ev) === masterFilterLine)
-        .sort(compareEventsByDate);
+      .filter(ev => isItemVisible(ev) && (masterFilterLine === 'ALL' || getEventLine(ev) === masterFilterLine))
+      .sort(compareEventsByDate);
 
       document.getElementById('master-count-text').textContent = `Показано подій на осі часу: ${allSorted.length}`;
 
@@ -2880,6 +2881,7 @@
       grid.innerHTML = '';
 
       const filtered = appData.figures.filter(fig => {
+        if (!isItemVisible(fig)) return false;
         if (stageFilter === 'Всі') return true;
         const figTags = parseTagList(fig['Етап']);
         return figTags.includes(stageFilter) || figTags.includes('Всі');
@@ -2946,7 +2948,7 @@
     // СИСТЕМА ТЕСТУВАННЯ (З ПІДТРИМКОЮ ФІЛЬТРАЦІЇ ЗА КАТЕГОРІЯМИ / ТИПАМИ)
     // =========================================================================
     function startQuiz(category, typeFilter = 'Всі') {
-      let pool = appData.tests.filter(q => String(q['Категорія']).trim() === category);
+      let pool = appData.tests.filter(q => isItemVisible(q) && String(q['Категорія']).trim() === category);
 
       if (typeFilter && typeFilter !== 'Всі') {
         pool = pool.filter(q => matchesTag(q['Тип'], typeFilter));
