@@ -717,6 +717,41 @@
       cursor: not-allowed;
     }
 
+    /* Підсвічування наступної доступної (ще не прочитаної) картки */
+    .timeline-item.next-up .event-card {
+      background-color: #FFFDF2;
+      box-shadow:
+        0 14px 32px rgba(4, 24, 29, 0.42),
+        0 0 0 3px var(--line-olive),
+        inset 0 0 0 5px #FFFDF2,
+        inset 0 0 0 6px var(--gold-border);
+      animation: nextCardGlow 2.6s ease-in-out infinite;
+    }
+
+    .timeline-item.next-up .timeline-dot {
+      background-color: var(--bg-mandate);
+      border-color: var(--line-olive);
+      box-shadow: 0 0 0 5px rgba(162, 180, 71, 0.35);
+      transform: scale(1.2);
+    }
+
+    @keyframes nextCardGlow {
+      0%, 100% {
+        box-shadow:
+          0 14px 32px rgba(4, 24, 29, 0.42),
+          0 0 0 3px var(--line-olive),
+          inset 0 0 0 5px #FFFDF2,
+          inset 0 0 0 6px var(--gold-border);
+      }
+      50% {
+        box-shadow:
+          0 16px 38px rgba(162, 180, 71, 0.45),
+          0 0 0 4px #c7d965,
+          inset 0 0 0 5px #FFFDF2,
+          inset 0 0 0 6px var(--gold-border);
+      }
+    }
+
     .event-date {
       font-size: 0.83rem;
       font-weight: 700;
@@ -2246,7 +2281,7 @@
     }
 
     function getFilteredFinalQuestions(typeFilter) {
-      const basePool = appData.tests.filter(q => isItemVisible(q) && String(q['Категорія']).trim() === 'Підсумковий');
+      const basePool = appData.tests.filter(q => isItemVisible(q) && matchesTag(q['Категорія'], 'Підсумковий'));
       if (!typeFilter || typeFilter === 'Всі') {
         return basePool;
       }
@@ -2429,6 +2464,8 @@
       });
       branchMarkersToPlace.sort((a, b) => a.sortKey - b.sortKey);
 
+      let nextUpCardEl = null;
+
       mainEvents.forEach((ev, idx) => {
         const evSortKey = getDateSortKey(ev['Дата']);
 
@@ -2447,8 +2484,10 @@
         const prevEvent = idx > 0 ? mainEvents[idx - 1] : null;
         const isUnlocked = hasFullAccess() || idx === 0 || isViewed || (prevEvent && viewedEvents.has(getEventId(prevEvent)));
 
+        const isNextUp = isUnlocked && !isViewed && !nextUpCardEl;
         const item = document.createElement('div');
-        item.className = `timeline-item ${isViewed ? 'completed' : ''} ${!isUnlocked ? 'locked' : ''}`;
+        item.className = `timeline-item ${isViewed ? 'completed' : ''} ${!isUnlocked ? 'locked' : ''} ${isNextUp ? 'next-up' : ''}`;
+        if (isNextUp) nextUpCardEl = item;
 
         item.innerHTML = `
           <div class="timeline-dot"></div>
@@ -2492,7 +2531,7 @@
 
       // Фінальна картка на стрічці часу — перехід до тесту етапу
       const isTestOpenInSheet = isSettingOpen(`Тест_${stageNum}_відкрито`);
-      const stageQuestions = appData.tests.filter(q => isItemVisible(q) && String(q['Категорія']).trim() === `Етап ${stageNum}`);
+      const stageQuestions = appData.tests.filter(q => isItemVisible(q) && matchesTag(q['Категорія'], `Етап ${stageNum}`));
       const allEventsViewed = mainEvents.length > 0 && viewedCount === mainEvents.length;
       const canStartStageTest = isTestOpenInSheet && stageQuestions.length > 0 && (hasFullAccess() || allEventsViewed);
 
@@ -2536,6 +2575,12 @@
       }
 
       track.appendChild(endCard);
+
+      if (nextUpCardEl) {
+        setTimeout(() => {
+          nextUpCardEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }, 80);
+      }
     }
 
     // =========================================================================
@@ -2575,8 +2620,10 @@
         const { isUnlocked } = getBranchEventUnlockState(stageNum, ev);
         const lockReason = 'Відкриється під час проходження основної лінії';
 
+        const isTargetCard = Boolean(targetEvent && getEventId(ev) === getEventId(targetEvent));
+
         const item = document.createElement('div');
-        item.className = `timeline-item ${isViewed ? 'completed' : ''} ${!isUnlocked ? 'locked' : ''}`;
+        item.className = `timeline-item ${isViewed ? 'completed' : ''} ${!isUnlocked ? 'locked' : ''} ${isTargetCard ? 'next-up' : ''}`;
 
         item.innerHTML = `
           <div class="timeline-dot"></div>
@@ -2948,7 +2995,7 @@
     // СИСТЕМА ТЕСТУВАННЯ (З ПІДТРИМКОЮ ФІЛЬТРАЦІЇ ЗА КАТЕГОРІЯМИ / ТИПАМИ)
     // =========================================================================
     function startQuiz(category, typeFilter = 'Всі') {
-      let pool = appData.tests.filter(q => isItemVisible(q) && String(q['Категорія']).trim() === category);
+      let pool = appData.tests.filter(q => isItemVisible(q) && matchesTag(q['Категорія'], category));
 
       if (typeFilter && typeFilter !== 'Всі') {
         pool = pool.filter(q => matchesTag(q['Тип'], typeFilter));
