@@ -1209,6 +1209,82 @@
       margin-bottom: 20px;
     }
 
+    .quiz-options.image-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .quiz-option-btn.has-image {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 10px 12px 12px;
+      gap: 8px;
+    }
+
+    .quiz-option-btn.has-image:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .quiz-option-img-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    /* Тимчасово не використовується (залишено на випадок повернення кнопки збільшення) */
+    .quiz-option-zoom-btn {
+      background: rgba(16, 86, 102, 0.1);
+      border: 1px solid rgba(16, 86, 102, 0.28);
+      color: var(--bg-page);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: zoom-in;
+      transition: background 0.18s;
+    }
+
+    /* Тимчасово не використовується (залишено на випадок повернення кнопки збільшення) */
+    .quiz-option-zoom-btn:hover {
+      background: var(--bg-page);
+      color: #FFFDF7;
+    }
+
+    .quiz-option-img-wrap {
+      width: 100%;
+      height: 165px;
+      background: #EFE6C4;
+      border: 1px solid rgba(184, 159, 93, 0.65);
+      border-radius: 7px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+    }
+
+    .quiz-option-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .quiz-option-img-caption {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    @media (max-width: 560px) {
+      .quiz-options.image-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .quiz-option-btn {
       width: 100%;
       text-align: left;
@@ -1285,30 +1361,36 @@
     }
 
     .result-score-circle {
-      width: 130px;
-      height: 130px;
+      width: 146px;
+      height: 146px;
       border-radius: 50%;
       margin: 0 auto 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      text-align: center;
       background: var(--bg-card-start);
       border: 4px solid var(--accent-fig);
       box-shadow: 0 6px 18px rgba(10, 51, 35, 0.15);
     }
 
     .result-percent {
-      font-size: 2rem;
-      font-weight: 700;
-      color: var(--text-main);
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: var(--bg-page); /* глибокий петроль, щоб відсотки виділялися */
       line-height: 1;
+      margin-bottom: 8px;
     }
 
     .result-fraction {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent-fig); /* оливковий колір для кількості правильних */
+      padding-top: 6px;
+      border-top: 1px solid rgba(10, 51, 35, 0.18);
+      min-width: 72px;
+      line-height: 1.1;
     }
 
     /* Модальне вікно входу в режим вчителя */
@@ -1549,7 +1631,7 @@
           </p>
           <div class="quiz-type-filters" id="final-test-filters"></div>
         </div>
-        <button class="btn btn-primary" id="start-final-test-btn" onclick="startQuiz('Підсумковий', selectedFinalTestType)">
+        <button class="btn btn-primary" id="start-final-test-btn" onclick="startQuiz('Підсумковий', selectedFinalTestTypes)">
           Розпочати тестування →
         </button>
       </section>
@@ -1908,7 +1990,9 @@
       { id: 'Постаті', label: 'Постаті' },
       { id: 'Джерела', label: 'Джерела' },
       { id: 'Події', label: 'Події' },
-      { id: 'Карти', label: 'Карти' }
+      { id: 'Карти', label: 'Карти' },
+      { id: 'Поняття', label: 'Поняття / процеси' },
+      { id: 'Дати', label: 'Дати' }
     ];
 
     let appData = {
@@ -1925,11 +2009,13 @@
     let currentBranchContext = null;
     let currentOpenedEvent = null;
     let masterFilterLine = 'ALL';
-    let selectedFinalTestType = 'Всі';
+    let selectedFinalTestTypes = []; // Порожній масив означає «Усі напрями»
+    const QUIZ_ATTEMPTS_KEY = 'ukr_rev_quiz_attempts_v1';
 
     let quizState = {
       category: '',
-      typeFilter: 'Всі',
+      typeFilters: [],
+      attemptNum: 1,
       questions: [],
       currentIndex: 0,
       score: 0,
@@ -2294,23 +2380,36 @@
       });
     }
 
-    function getFilteredFinalQuestions(typeFilter) {
+    function getFilteredFinalQuestions(typeFilters) {
       const basePool = appData.tests.filter(q => isItemVisible(q) && matchesTag(q['Категорія'], 'Підсумковий'));
-      if (!typeFilter || typeFilter === 'Всі') {
+      const activeList = Array.isArray(typeFilters)
+        ? typeFilters
+        : (typeFilters && typeFilters !== 'Всі' ? [typeFilters] : []);
+
+      if (activeList.length === 0) {
         return basePool;
       }
-      return basePool.filter(q => matchesTag(q['Тип'], typeFilter));
+      return basePool.filter(q => activeList.some(t => matchesTag(q['Тип'], t)));
     }
 
-    function selectFinalTestType(typeId) {
-      selectedFinalTestType = typeId;
+    function toggleFinalTestType(typeId) {
+      if (typeId === 'Всі') {
+        selectedFinalTestTypes = [];
+      } else {
+        const idx = selectedFinalTestTypes.indexOf(typeId);
+        if (idx === -1) {
+          selectedFinalTestTypes.push(typeId);
+        } else {
+          selectedFinalTestTypes.splice(idx, 1);
+        }
+      }
       renderFinalTestSection();
     }
 
     function renderFinalTestSection() {
       const isOpen = isSettingOpen('Підсумковий_тест_відкрито');
-      const allFinalQuestions = getFilteredFinalQuestions('Всі');
-      const filteredQuestions = getFilteredFinalQuestions(selectedFinalTestType);
+      const allFinalQuestions = getFilteredFinalQuestions([]);
+      const filteredQuestions = getFilteredFinalQuestions(selectedFinalTestTypes);
 
       const btn = document.getElementById('start-final-test-btn');
       const desc = document.getElementById('final-test-desc');
@@ -2321,7 +2420,7 @@
       if (!isOpen) {
         btn.disabled = true;
         btn.innerHTML = `${ICONS.lockSmall}Тестування тимчасово закрито`;
-        desc.textContent = 'Комплексна перевірка знань за всіма періодами Української революції (1917–1921 рр.). Оберіть тематичний напрям або пройдіть повний тест.';
+        desc.textContent = 'Комплексна перевірка знань за всіма періодами Української революції (1917–1921 рр.). Оберіть один або кілька тематичних напрямів.';
         return;
       }
 
@@ -2332,17 +2431,21 @@
       }
 
       FINAL_TEST_TYPES.forEach(t => {
-        const count = getFilteredFinalQuestions(t.id).length;
+        const count = t.id === 'Всі' ? allFinalQuestions.length : getFilteredFinalQuestions([t.id]).length;
+        const isActive = t.id === 'Всі'
+          ? selectedFinalTestTypes.length === 0
+          : selectedFinalTestTypes.includes(t.id);
+
         const chip = document.createElement('button');
-        chip.className = `quiz-type-chip ${selectedFinalTestType === t.id ? 'active' : ''}`;
+        chip.className = `quiz-type-chip ${isActive ? 'active' : ''}`;
         chip.textContent = count > 5 ? `${t.label} (${count})` : t.label;
         chip.disabled = count === 0;
-        chip.onclick = () => selectFinalTestType(t.id);
+        chip.onclick = () => toggleFinalTestType(t.id);
         filtersBox.appendChild(chip);
       });
 
-      if (filteredQuestions.length === 0 && selectedFinalTestType !== 'Всі') {
-        selectedFinalTestType = 'Всі';
+      if (filteredQuestions.length === 0 && selectedFinalTestTypes.length > 0) {
+        selectedFinalTestTypes = [];
         renderFinalTestSection();
         return;
       }
@@ -2352,9 +2455,9 @@
         ? `Розпочати тестування (${filteredQuestions.length} пит.) →`
         : `Розпочати тестування →`;
 
-      desc.textContent = selectedFinalTestType === 'Всі'
-        ? `Комплексна перевірка знань за всіма періодами Української революції (1917–1921 рр.). Оберіть тематичний напрям або пройдіть повний тест.`
-        : `Тематична добірка узагальнювального тесту за напрямом «${selectedFinalTestType}».`;
+      desc.textContent = selectedFinalTestTypes.length === 0
+        ? `Комплексна перевірка знань за всіма періодами Української революції (1917–1921 рр.). Натискайте на напрями нижче, щоб увімкнути або вимкнути потрібні теми.`
+        : `Обрані напрями тестування: ${selectedFinalTestTypes.join(', ')}.`;
     }
 
     // =========================================================================
@@ -2574,7 +2677,7 @@
           <div style="margin-bottom: 12px;">${ICONS.scrollSeal}</div>
           <h3 style="font-size: 1.32rem; margin-bottom: 8px;">Перевірка знань: Етап ${stageNum}</h3>
           <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
-            Ви опрацювали всі події етапу. Пройдіть короткий тест (${stageQuestions.length} запитань) та зробіть скриншот результату.
+            Ви опрацювали всі події етапу. Пройдіть короткий тест для самоперевірки (${stageQuestions.length} запитань).
           </p>
           <button class="btn btn-primary" onclick="startQuiz('Етап ${stageNum}', 'Всі')">
             Пройти тест етапу →
@@ -3008,28 +3111,48 @@
     // =========================================================================
     // СИСТЕМА ТЕСТУВАННЯ (З ПІДТРИМКОЮ ФІЛЬТРАЦІЇ ЗА КАТЕГОРІЯМИ / ТИПАМИ)
     // =========================================================================
-    function startQuiz(category, typeFilter = 'Всі') {
+    function registerQuizAttempt(category, activeFilters) {
+      const sortedFilters = [...activeFilters].sort();
+      const quizKey = sortedFilters.length > 0 ? `${category}__${sortedFilters.join('_')}` : category;
+      const attempts = JSON.parse(localStorage.getItem(QUIZ_ATTEMPTS_KEY) || '{}');
+      attempts[quizKey] = (attempts[quizKey] || 0) + 1;
+      localStorage.setItem(QUIZ_ATTEMPTS_KEY, JSON.stringify(attempts));
+      return attempts[quizKey];
+    }
+
+    function restartCurrentQuiz() {
+      startQuiz(quizState.category, quizState.typeFilters);
+    }
+
+    function startQuiz(category, typeFilter = []) {
+      const activeFilters = Array.isArray(typeFilter)
+        ? [...typeFilter]
+        : (typeFilter && typeFilter !== 'Всі' ? [typeFilter] : []);
+
       let pool = appData.tests.filter(q => isItemVisible(q) && matchesTag(q['Категорія'], category));
-      // Випадкове перемішування запитань для кожного учня
+
+      if (activeFilters.length > 0) {
+        pool = pool.filter(q => activeFilters.some(t => matchesTag(q['Тип'], t)));
+      }
+
+      if (pool.length === 0) return;
+
+      // Випадкове перемішування запитань за алгоритмом Фішера–Єйтса
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
 
-      if (typeFilter && typeFilter !== 'Всі') {
-        pool = pool.filter(q => matchesTag(q['Тип'], typeFilter));
-      }
-
-      if (pool.length === 0) return;
-
-      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      const attemptNum = registerQuizAttempt(category, activeFilters);
 
       quizState = {
         category: category,
-        typeFilter: typeFilter,
-        questions: shuffled,
+        typeFilters: activeFilters,
+        attemptNum: attemptNum,
+        questions: pool,
         currentIndex: 0,
         score: 0,
+        categoryStats: {},
         answered: false,
         startTime: new Date()
       };
@@ -3038,8 +3161,8 @@
         category === 'Підсумковий' ? 'Узагальнювальний тест' : `Тестування: ${category}`;
 
       const typeBadge = document.getElementById('quiz-type-badge');
-      if (typeFilter && typeFilter !== 'Всі') {
-        typeBadge.textContent = `Напрям: ${typeFilter}`;
+      if (activeFilters.length > 0) {
+        typeBadge.textContent = `Напрям: ${activeFilters.join(', ')}`;
         typeBadge.style.display = 'inline-block';
       } else {
         typeBadge.style.display = 'none';
@@ -3082,22 +3205,55 @@
 
       const optionsBox = document.getElementById('quiz-options-box');
       optionsBox.innerHTML = '';
+      optionsBox.classList.remove('image-grid');
 
       const letters = ['А', 'Б', 'В', 'Г'];
-      letters.forEach(letter => {
-        const text = String(q[`Варіант_${letter}`] || '').trim();
-        if (!text) return;
+      let hasAnyImageOption = false;
 
+      letters.forEach(letter => {
+        const rawOption = String(q[`Варіант_${letter}`] || '').trim();
+        if (!rawOption) return;
+
+        // Перевіряємо, чи починається комірка з назви файлу зображення (.png, .jpg, .jpeg, .webp)
+        const imgMatch = rawOption.match(/^([^\s|]+\.(?:png|jpg|jpeg|webp))(?:\s*\|\s*(.*))?$/i);
         const btn = document.createElement('button');
-        btn.className = 'quiz-option-btn';
         btn.dataset.letter = letter;
-        btn.innerHTML = `
-          <span class="quiz-option-letter">${letter}</span>
-          <span>${text}</span>
-        `;
+
+        if (imgMatch) {
+          hasAnyImageOption = true;
+          const imgSrc = resolveImagePath(imgMatch[1]);
+          const captionText = (imgMatch[2] || '').trim();
+
+        btn.className = 'quiz-option-btn has-image';
+          btn.innerHTML = `
+            <div class="quiz-option-img-header">
+              <span class="quiz-option-letter">${letter}</span>
+            </div>
+            <div class="quiz-option-img-wrap" title="Натисніть на зображення, щоб збільшити">
+              <img src="${imgSrc}" alt="Варіант ${letter}" loading="lazy">
+            </div>
+            ${captionText ? `<div class="quiz-option-img-caption">${captionText}</div>` : ''}
+          `;
+
+          btn.querySelector('.quiz-option-img-wrap').onclick = (e) => {
+            e.stopPropagation();
+            openLightbox(imgSrc, captionText ? `Варіант ${letter}: ${captionText}` : `Варіант ${letter}`);
+          };  
+        } else {
+          btn.className = 'quiz-option-btn';
+          btn.innerHTML = `
+            <span class="quiz-option-letter">${letter}</span>
+            <span>${rawOption}</span>
+          `;
+        }
+
         btn.onclick = () => selectQuizAnswer(letter, btn);
         optionsBox.appendChild(btn);
       });
+
+      if (hasAnyImageOption) {
+        optionsBox.classList.add('image-grid');
+      }
 
       document.getElementById('quiz-explanation-box').style.display = 'none';
       document.getElementById('quiz-next-btn').style.display = 'none';
@@ -3121,9 +3277,25 @@
         }
       });
 
-      if (selectedLetter === correctLetter) {
+      const isCorrect = selectedLetter === correctLetter;
+      if (isCorrect) {
         quizState.score++;
         document.getElementById('quiz-score-live').textContent = `Правильних: ${quizState.score}`;
+      }
+
+      // Фіксуємо статистику за кожним обраним напрямом (якщо увімкнено кілька фільтрів)
+      if (quizState.typeFilters && quizState.typeFilters.length > 0) {
+        quizState.typeFilters.forEach(filterTag => {
+          if (matchesTag(q['Тип'], filterTag)) {
+            if (!quizState.categoryStats[filterTag]) {
+              quizState.categoryStats[filterTag] = { correct: 0, total: 0 };
+            }
+            quizState.categoryStats[filterTag].total++;
+            if (isCorrect) {
+              quizState.categoryStats[filterTag].correct++;
+            }
+          }
+        });
       }
 
       const explanation = String(q['Пояснення'] || '').trim();
@@ -3172,9 +3344,21 @@
         day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
       });
 
-      const sectionLabel = quizState.typeFilter && quizState.typeFilter !== 'Всі'
-        ? `${quizState.category} (${quizState.typeFilter})`
+      const sectionLabel = quizState.typeFilters && quizState.typeFilters.length > 0
+        ? `${quizState.category} (${quizState.typeFilters.join(', ')})`
         : quizState.category;
+
+      let breakdownHtml = '';
+      if (quizState.typeFilters && quizState.typeFilters.length > 1) {
+        const items = quizState.typeFilters
+          .filter(t => quizState.categoryStats[t])
+          .map(t => `${t}: <strong>${quizState.categoryStats[t].correct} з ${quizState.categoryStats[t].total}</strong>`);
+        if (items.length > 0) {
+          breakdownHtml = `<div style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(10, 51, 35, 0.2);">
+            <strong>За напрямами:</strong> ${items.join(' • ')}
+          </div>`;
+        }
+      }  
 
       resultArea.innerHTML = `
         <div class="result-certificate">
@@ -3188,14 +3372,16 @@
           </p>
           <div style="background: rgba(16, 86, 102, 0.08); padding: 12px 16px; border-radius: 8px; font-size: 0.88rem; color: var(--text-muted); max-width: 440px; margin: 0 auto 20px;">
             <div><strong>Розділ:</strong> ${sectionLabel}</div>
+            ${breakdownHtml}
+            <div><strong>Спроба:</strong> № ${quizState.attemptNum}</div>
             <div><strong>Час виконання:</strong> ${mins} хв ${secs} с</div>
             <div><strong>Дата і час:</strong> ${nowStr}</div>
           </div>
           <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
-            Зробіть скриншот цього вікна для звіту вчителю.
+            За бажанням зробіть скриншот цього вікна для звіту вчителю.
           </p>
           <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-            <button class="btn btn-outline" onclick="startQuiz('${quizState.category}', '${quizState.typeFilter}')">Пройти ще раз</button>
+            <button class="btn btn-outline" onclick="restartCurrentQuiz()">Пройти ще раз</button>
             ${quizState.category === 'Підсумковий'
               ? `<button class="btn btn-outline" onclick="chooseAnotherQuizType()">Обрати інший напрям</button>`
               : ''}
