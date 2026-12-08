@@ -1196,9 +1196,9 @@
     }
 
     .quiz-question {
-      font-size: 1.26rem;
+      font-size: 1.12rem;
       font-weight: 700;
-      line-height: 1.4;
+      line-height: 1.45;
       margin-bottom: 18px;
     }
 
@@ -1279,6 +1279,15 @@
       line-height: 1.3;
     }
 
+    .quiz-option-quote {
+      font-family: 'Inter', sans-serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
     @media (max-width: 560px) {
       .quiz-options.image-grid {
         grid-template-columns: 1fr;
@@ -1298,7 +1307,7 @@
       font-weight: 500;
       cursor: pointer;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: 12px;
       transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
       box-shadow: 0 2px 6px rgba(10, 51, 35, 0.05);
@@ -1322,7 +1331,7 @@
       justify-content: center;
       flex-shrink: 0;
     }
-
+    
     .quiz-option-btn.correct {
       background-color: var(--correct-bg);
       border-color: var(--correct-border);
@@ -1353,6 +1362,57 @@
       font-size: 0.92rem;
       margin-bottom: 18px;
       display: none;
+    }
+
+    .teacher-quiz-nav {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(16, 86, 102, 0.08);
+      border: 1px dashed var(--gold-border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin: 12px 0 6px;
+    }
+
+    .teacher-quiz-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .teacher-q-pill {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(16, 86, 102, 0.35);
+      background: var(--bg-option);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .teacher-q-pill:hover {
+      background: var(--bg-option-hover);
+      border-color: var(--bg-page);
+    }
+
+    .teacher-q-pill.active {
+      background: var(--bg-page);
+      color: #FFFDF7;
+      border-color: var(--gold-border);
+    }
+
+    .teacher-nav-arrows {
+      display: flex;
+      gap: 6px;
+      margin-left: auto;
     }
 
     .result-certificate {
@@ -1805,6 +1865,8 @@
       </div>
 
       <div id="quiz-active-area">
+        <div id="teacher-quiz-nav" class="teacher-quiz-nav"></div>
+
         <div style="display: flex; justify-content: space-between; font-size: 0.86rem; color: var(--text-muted); margin-top: 12px;">
           <span id="quiz-counter">Питання 1 з 10</span>
           <span id="quiz-score-live">Правильних: 0</span>
@@ -3137,10 +3199,12 @@
 
       if (pool.length === 0) return;
 
-      // Випадкове перемішування запитань за алгоритмом Фішера–Єйтса
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
+      // Для учнів перемішуємо запитання за алгоритмом Фішера–Єйтса; у режимі вчителя залишаємо порядок як у таблиці
+      if (!hasFullAccess()) {
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
       }
 
       const attemptNum = registerQuizAttempt(category, activeFilters);
@@ -3175,24 +3239,56 @@
       document.getElementById('quiz-modal').classList.add('active');
     }
 
+    function jumpToQuizQuestion(targetIndex) {
+      const total = quizState.questions.length;
+      if (targetIndex < 0 || targetIndex >= total) return;
+      quizState.currentIndex = targetIndex;
+      renderQuizQuestion();
+    }
+
     function renderQuizQuestion() {
       const q = quizState.questions[quizState.currentIndex];
       const total = quizState.questions.length;
       quizState.answered = false;
+
+      // Панель швидкої навігації (видима лише в режимі вчителя)
+      const teacherNav = document.getElementById('teacher-quiz-nav');
+      if (teacherNav) {
+        if (hasFullAccess()) {
+          teacherNav.style.display = 'flex';
+          const pillsHtml = quizState.questions
+            .map((_, i) => `<button type="button" class="teacher-q-pill ${i === quizState.currentIndex ? 'active' : ''}" onclick="jumpToQuizQuestion(${i})">${i + 1}</button>`)
+            .join('');
+
+          teacherNav.innerHTML = `
+            <div class="teacher-quiz-dots">${pillsHtml}</div>
+            <div class="teacher-nav-arrows">
+              <button type="button" class="teacher-q-pill" onclick="jumpToQuizQuestion(${quizState.currentIndex - 1})" ${quizState.currentIndex === 0 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''}>← Назад</button>
+              <button type="button" class="teacher-q-pill" onclick="jumpToQuizQuestion(${quizState.currentIndex + 1})" ${quizState.currentIndex >= total - 1 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''}>Далі →</button>
+            </div>
+          `;
+        } else {
+          teacherNav.style.display = 'none';
+        }
+      }
 
       document.getElementById('quiz-counter').textContent = `Питання ${quizState.currentIndex + 1} з ${total}`;
       document.getElementById('quiz-score-live').textContent = `Правильних: ${quizState.score}`;
       document.getElementById('quiz-progress-fill').style.width = `${(quizState.currentIndex / total) * 100}%`;
 
       const questionEl = document.getElementById('quiz-question-text');
-      const parts = String(q['Питання'] || '').split(/\n+/);
+      const parts = String(q['Питання'] || '')
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
       if (parts.length > 1) {
         questionEl.innerHTML = `
           <div>${parts[0]}</div>
           <blockquote class="quiz-source-quote">${parts.slice(1).join('<br>')}</blockquote>
         `;
       } else {
-        questionEl.textContent = parts[0];
+        questionEl.textContent = parts[0] || '';
       }
       const imgBox = document.getElementById('quiz-image-box');
       const qImg = resolveImagePath(q['Картинка']);
@@ -3240,10 +3336,11 @@
             openLightbox(imgSrc, captionText ? `Варіант ${letter}: ${captionText}` : `Варіант ${letter}`);
           };  
         } else {
+          const isQuoteOption = /^«.*»[.!?…]*$/.test(rawOption);
           btn.className = 'quiz-option-btn';
           btn.innerHTML = `
             <span class="quiz-option-letter">${letter}</span>
-            <span>${rawOption}</span>
+            <span class="${isQuoteOption ? 'quiz-option-quote' : ''}">${formatInlineMarkdown(escapeHtml(rawOption))}</span>
           `;
         }
 
