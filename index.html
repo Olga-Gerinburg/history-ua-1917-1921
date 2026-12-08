@@ -2996,6 +2996,11 @@
     // =========================================================================
     function startQuiz(category, typeFilter = 'Всі') {
       let pool = appData.tests.filter(q => isItemVisible(q) && matchesTag(q['Категорія'], category));
+      // Випадкове перемішування запитань для кожного учня
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
 
       if (typeFilter && typeFilter !== 'Всі') {
         pool = pool.filter(q => matchesTag(q['Тип'], typeFilter));
