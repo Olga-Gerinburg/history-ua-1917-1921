@@ -1366,33 +1366,68 @@
 
     .teacher-quiz-nav {
       display: none;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: rgba(16, 86, 102, 0.08);
-      border: 1px dashed var(--gold-border);
-      border-radius: 8px;
-      padding: 8px 12px;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 10px;
       margin: 12px 0 6px;
     }
 
     .teacher-quiz-dots {
       display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
+      flex-wrap: nowrap;
+      gap: 4px;
       align-items: center;
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      background: rgba(16, 86, 102, 0.08);
+      border: 1px dashed var(--gold-border);
+      border-radius: 8px;
+      padding: 8px 10px 5px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--bg-page) rgba(16, 86, 102, 0.14);
+    }
+
+    .teacher-nav-arrows {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      background: rgba(16, 86, 102, 0.08);
+      border: 1px dashed var(--gold-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .teacher-quiz-dots::-webkit-scrollbar {
+      height: 7px;
+    }
+
+    .teacher-quiz-dots::-webkit-scrollbar-track {
+      background: rgba(16, 86, 102, 0.14);
+      border-radius: 99px;
+    }
+
+    .teacher-quiz-dots::-webkit-scrollbar-thumb {
+      background: var(--bg-page);
+      border-radius: 99px;
+      cursor: pointer;
+    }
+
+    .teacher-quiz-dots::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-fig);
     }
 
     .teacher-q-pill {
-      min-width: 28px;
-      height: 28px;
-      padding: 0 7px;
+      min-width: 26px;
+      height: 27px;
+      padding: 0 5px;
+      flex-shrink: 0;
       border-radius: 6px;
       border: 1px solid rgba(16, 86, 102, 0.35);
       background: var(--bg-option);
       color: var(--text-main);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -1411,8 +1446,13 @@
 
     .teacher-nav-arrows {
       display: flex;
+      align-items: center;
       gap: 6px;
-      margin-left: auto;
+      flex-shrink: 0;
+      background: rgba(16, 86, 102, 0.08);
+      border: 1px dashed var(--gold-border);
+      border-radius: 8px;
+      padding: 8px 10px;
     }
 
     .result-certificate {
@@ -1846,7 +1886,7 @@
         <img id="fig-detail-img" src="" alt="" onclick="openLightbox(this.src, this.alt)" style="width: 135px; height: 170px; object-fit: contain; object-position: top center; background-color: #E8E2C8; border-radius: 10px; border: 2px solid var(--gold-border); filter: sepia(12%); cursor: zoom-in; display: none;">
         <div style="flex: 1; min-width: 220px;">
           <h2 id="fig-detail-name" style="font-size: 1.65rem; line-height: 1.2;">Ім'я</h2>
-          <p id="fig-detail-role" style="color: var(--accent-fig); font-weight: 600; margin-top: 4px;">Посада</p>
+          <p id="fig-detail-role" style="color: var(--accent-fig); font-weight: 600; margin-top: 10px;">Посада</p>
         </div>
       </div>
       <div class="detail-body rich-text" id="fig-detail-bio"></div>
@@ -2186,7 +2226,10 @@
 
     function formatInlineMarkdown(escapedStr) {
       return escapedStr
-        .replace(/\[([^\]]+)\]\s*\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="caption-link" onclick="event.stopPropagation()">$1</a>')        .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+        .replace(/(^|[\s(\[«>])(?:&quot;|[“„])(?=\S)/g, '$1«')
+        .replace(/(?:&quot;|[”])(?=[\s.,!?;:)\]»<]|$)/g, '»')
+        .replace(/\[([^\]]+)\]\s*\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="caption-link" onclick="event.stopPropagation()">$1</a>')
+        .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.+?)\*/g, '<em>$1</em>');
     }
@@ -3140,7 +3183,7 @@
           <div class="figure-info">
             <div class="figure-name">${fig['Ім\'я'] || ''}</div>
             <div class="figure-years">${fig['Роки_життя'] || ''}</div>
-            <div class="figure-role">${fig['Посада_роль'] || ''}</div>
+            <div class="figure-role">${formatInlineMarkdown(escapeHtml(fig['Посада_роль'] || ''))}</div>
           </div>
         `;
 
@@ -3154,7 +3197,7 @@
       document.getElementById('fig-detail-tag').textContent = formatFigureTags(fig['Етап']);
       document.getElementById('fig-detail-nmt-badge').style.display = isYes(fig['НМТ']) ? 'inline-flex' : 'none';
       document.getElementById('fig-detail-name').textContent = fig['Ім\'я'] || '';
-      document.getElementById('fig-detail-role').textContent = fig['Посада_роль'] || '';
+      document.getElementById('fig-detail-role').innerHTML = formatInlineMarkdown(escapeHtml(fig['Посада_роль'] || ''));
       document.getElementById('fig-detail-bio').innerHTML = renderRichText(fig['Біографія'] || '');
 
       const img = document.getElementById('fig-detail-img');
@@ -3267,6 +3310,11 @@
               <button type="button" class="teacher-q-pill" onclick="jumpToQuizQuestion(${quizState.currentIndex + 1})" ${quizState.currentIndex >= total - 1 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''}>Далі →</button>
             </div>
           `;
+
+          const activePill = teacherNav.querySelector('.teacher-q-pill.active');
+          if (activePill) {
+            activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
         } else {
           teacherNav.style.display = 'none';
         }
@@ -3336,7 +3384,7 @@
             openLightbox(imgSrc, captionText ? `Варіант ${letter}: ${captionText}` : `Варіант ${letter}`);
           };  
         } else {
-          const isQuoteOption = /^«.*»[.!?…]*$/.test(rawOption);
+          const isQuoteOption = /^(?:«.*|".*|“.*|„.*)[»"”]+[.!?…]*$/.test(rawOption);
           btn.className = 'quiz-option-btn';
           btn.innerHTML = `
             <span class="quiz-option-letter">${letter}</span>
