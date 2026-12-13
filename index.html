@@ -438,7 +438,7 @@
     .quiz-type-filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
     }
 
@@ -752,20 +752,34 @@
       }
     }
 
-    .event-date {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--accent-fig);
-      margin-bottom: 10px;
+    .event-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      min-height: 23px;
+    }
+
+    .event-date-row {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 6px;
-      line-height: 1.3;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .event-date {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--accent-fig);
+      margin-bottom: 10px;
+      line-height: 1.35;
       font-variant-numeric: lining-nums;
     }
 
-    .event-date > span:first-child {
+    .event-date-row .event-date {
+      margin-bottom: 0;
       flex: 1;
       min-width: 0;
     }
@@ -774,6 +788,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      margin-left: auto;
       flex-shrink: 0;
     }
 
@@ -1736,6 +1751,180 @@
       color: var(--accent-fig);
     }
 
+    /* Рядок пошуку для галереї постатей та зведеної хронології */
+    .search-box-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 34px 8px 34px;
+      border-radius: 8px;
+      border: 1px solid var(--gold-border);
+      background-color: var(--bg-option);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--bg-page);
+      box-shadow: 0 0 0 3px rgba(16, 86, 102, 0.14);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.78;
+    }
+
+    /* Темний варіант для шапки «Зведеної хронології» */
+    .search-box-wrap.dark-theme {
+      max-width: 320px;
+    }
+
+    .search-box-wrap.dark-theme .search-input {
+      background-color: rgba(247, 244, 213, 0.14);
+      border-color: rgba(184, 159, 93, 0.65);
+      color: var(--bg-mandate);
+    }
+
+    .search-box-wrap.dark-theme .search-input::placeholder {
+      color: rgba(247, 244, 213, 0.68);
+    }
+
+    .search-box-wrap.dark-theme .search-input:focus {
+      background-color: rgba(247, 244, 213, 0.22);
+      border-color: var(--line-olive);
+      box-shadow: none;
+    }
+
+    .search-icon-left {
+      position: absolute;
+      left: 11px;
+      pointer-events: none;
+      opacity: 0.65;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: inherit;
+      opacity: 0.6;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 2px 5px;
+      border-radius: 4px;
+      display: none;
+    }
+
+    .search-clear-btn:hover {
+      opacity: 1;
+    }
+
+    .figures-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 14px 0 20px;
+    }
+
+    .figures-toolbar .filter-tabs {
+      margin: 0;
+    }
+
+    .event-date-old {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Оновлений блок підсумкового тесту */
+    .final-test-box {
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .final-test-info {
+      flex: 1 1 540px;
+      min-width: 0;
+    }
+
+    .final-test-action {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 10px;
+      padding-left: 28px;
+      border-left: 1px solid rgba(184, 159, 93, 0.45);
+    }
+
+    .final-count-badge {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .final-count-badge strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .final-type-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      font-size: 0.81rem;
+    }
+
+    .final-chip-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background-color: rgba(10, 51, 35, 0.08);
+      color: inherit;
+    }
+
+    .final-type-chip.active .final-chip-num {
+      background-color: rgba(247, 244, 213, 0.22);
+      color: var(--bg-mandate);
+    }
+
+    @media (max-width: 860px) {
+      .final-test-right {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding-left: 0;
+        padding-top: 16px;
+        border-left: none;
+        border-top: 1px solid rgba(184, 159, 93, 0.45);
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1836,9 +2025,14 @@
           </p>
           <div class="quiz-type-filters" id="final-test-filters"></div>
         </div>
-        <button class="btn btn-primary" id="start-final-test-btn" onclick="startQuiz('Підсумковий', selectedFinalTestTypes)">
-          Розпочати тестування →
-        </button>
+        <div class="final-test-action">
+          <div class="final-count-badge" id="final-selected-summary">
+            У вибірці: <strong>0 запитань</strong>
+          </div>
+          <button class="btn btn-primary" id="start-final-test-btn" onclick="startQuiz('Підсумковий', selectedFinalTestTypes)">
+            Розпочати тестування →
+          </button>
+        </div>
       </section>
     </main>
   </div>
@@ -1911,7 +2105,18 @@
         <button class="btn btn-gold" onclick="closeModal('master-modal')">✕ Закрити</button>
       </div>
 
-      <div class="master-filter-bar" id="master-filters"></div>
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 28px 0;">
+        <div class="master-filter-bar" id="master-filters" style="padding: 0;"></div>
+        <div class="search-box-wrap dark-theme">
+          <span class="search-icon-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F7F4D5" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+            </svg>
+          </span>
+          <input type="text" id="master-search-input" class="search-input" placeholder="Пошук події чи дати..." oninput="handleMasterSearch(this.value)">
+          <button type="button" id="master-search-clear" class="search-clear-btn" style="color: #F7F4D5;" onclick="clearMasterSearch()" title="Очистити">✕</button>
+        </div>
+      </div>
 
       <div class="timeline-controls">
         <span id="master-count-text">Показано подій: 0</span>
@@ -1964,14 +2169,26 @@
         <h2 style="font-size: 1.75rem;">Історичні постаті Української революції</h2>
         <button class="btn btn-outline" onclick="closeModal('figures-modal')">✕ Закрити</button>
       </div>
-      <div class="filter-tabs" id="figures-filters">
-        <button class="filter-tab active" onclick="filterFigures('Всі', this)">Усі діячі</button>
-        <button class="filter-tab" onclick="filterFigures('1', this)">Етап 1 (УЦР)</button>
-        <button class="filter-tab" onclick="filterFigures('2', this)">Етап 2 (Гетьманат)</button>
-        <button class="filter-tab" onclick="filterFigures('3', this)">Етап 3 (Директорія)</button>
-        <button class="filter-tab" onclick="filterFigures('ЗУНР', this)">ЗУНР</button>
-        <button class="filter-tab" onclick="filterFigures('Крим', this)">Кримський рух</button>
-        <button class="filter-tab" onclick="filterFigures('Світ', this)">Світові діячі</button>
+      <div class="figures-toolbar">
+        <div class="filter-tabs" id="figures-filters">
+          <button class="filter-tab active" onclick="filterFigures('Всі', this)">Усі діячі</button>
+          <button class="filter-tab" onclick="filterFigures('1', this)">Етап 1 (УЦР)</button>
+          <button class="filter-tab" onclick="filterFigures('2', this)">Етап 2 (Гетьманат)</button>
+          <button class="filter-tab" onclick="filterFigures('3', this)">Етап 3 (Директорія)</button>
+          <button class="filter-tab" onclick="filterFigures('ЗУНР', this)">ЗУНР</button>
+          <button class="filter-tab" onclick="filterFigures('Крим', this)">Кримський рух</button>
+          <button class="filter-tab" onclick="filterFigures('Світ', this)">Світові діячі</button>
+        </div>
+
+        <div class="search-box-wrap">
+          <span class="search-icon-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0A3323" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+            </svg>
+          </span>
+          <input type="text" id="figures-search-input" class="search-input" placeholder="Пошук за прізвищем або посадою..." oninput="handleFiguresSearch(this.value)">
+          <button type="button" id="figures-search-clear" class="search-clear-btn" onclick="clearFiguresSearch()" title="Очистити">✕</button>
+        </div>
       </div>
       <div class="figures-grid" id="figures-grid"></div>
     </div>
@@ -2200,7 +2417,7 @@
       { id: 'Джерела', label: 'Джерела' },
       { id: 'Події', label: 'Події' },
       { id: 'Карти', label: 'Карти' },
-      { id: 'Поняття', label: 'Поняття / процеси' },
+      { id: 'Поняття', label: 'Поняття/процеси' },
       { id: 'Дати', label: 'Дати' }
     ];
 
@@ -2219,6 +2436,9 @@
     let currentOpenedEvent = null;
     let returnToEventContext = null;
     let masterFilterLine = 'ALL';
+    let masterSearchQuery = '';
+    let currentFiguresStageFilter = 'Всі';
+    let figuresSearchQuery = '';
     let selectedFinalTestTypes = []; // Порожній масив означає «Усі напрями»
     const QUIZ_ATTEMPTS_KEY = 'ukr_rev_quiz_attempts_v1';
 
@@ -2420,11 +2640,34 @@
       return Number(a['Порядок'] || 0) - Number(b['Порядок'] || 0);
     }
 
-    function formatDisplayDate(rawDate) {
+    function formatDisplayDate(rawDate, multiline = false) {
       const s = String(rawDate || '').trim();
       if (!s) return '';
 
-      const stickYear = (str) => str.replace(/(\d{4})\s+р\./g, '$1\u00A0р.');
+      const stickYear = (str) => {
+        let res = str.replace(/(\d{4})\s+р\./g, '$1\u00A0р.');
+        if (multiline) {
+          res = res.replace(/\s*(\([^)]+\))/, '<span class="event-date-old">$1</span>');
+        }
+        return res;
+      };
+
+      // Змішаний діапазон: 1918.03.07 - 1918.04 -> 7 березня — квітень 1918 р.
+      const dayToMonthRange = s.match(/^(\d{4})\.(\d{2})\.(\d{1,2})\s*[–—-]\s*(\d{4})\.(\d{2})(?!\.\d)(.*)$/);
+      if (dayToMonthRange) {
+        const y1 = dayToMonthRange[1];
+        const m1 = parseInt(dayToMonthRange[2], 10);
+        const d1 = parseInt(dayToMonthRange[3], 10);
+        const y2 = dayToMonthRange[4];
+        const m2 = parseInt(dayToMonthRange[5], 10);
+        const rest = dayToMonthRange[6] || '';
+        const m1Gen = MONTHS_GENITIVE[m1] || dayToMonthRange[2];
+        const m2Nom = (MONTHS_NOMINATIVE[m2] || dayToMonthRange[5]).toLowerCase();
+        if (y1 === y2) {
+          return stickYear(`${d1} ${m1Gen} — ${m2Nom} ${y1} р.${rest}`.trim());
+        }
+        return stickYear(`${d1} ${m1Gen} ${y1} — ${m2Nom} ${y2} р.${rest}`.trim());
+      }
 
       const sameMonthDayRange = s.match(/^(\d{4})\.(\d{2})\.(\d{1,2})\s*[–—-]\s*(\d{1,2})(?!\.)(.*)$/);
       if (sameMonthDayRange) {
@@ -2638,6 +2881,14 @@
       renderFinalTestSection();
     }
 
+    function formatQuestionsCount(n) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return `${n} запитання`;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} запитання`;
+      return `${n} запитань`;
+    }
+
     function renderFinalTestSection() {
       const isOpen = isSettingOpen('Підсумковий_тест_відкрито');
       const allFinalQuestions = getFilteredFinalQuestions([]);
@@ -2646,12 +2897,14 @@
       const btn = document.getElementById('start-final-test-btn');
       const desc = document.getElementById('final-test-desc');
       const filtersBox = document.getElementById('final-test-filters');
+      const summaryEl = document.getElementById('final-selected-summary');
 
       filtersBox.innerHTML = '';
 
       if (!isOpen) {
         btn.disabled = true;
         btn.innerHTML = `${ICONS.lockSmall}Тестування тимчасово закрито`;
+        if (summaryEl) summaryEl.style.display = 'none';
         desc.textContent = 'Комплексна перевірка знань за всіма періодами Української революції (1917–1921 рр.). Оберіть один або кілька тематичних напрямів.';
         return;
       }
@@ -2659,19 +2912,21 @@
       if (allFinalQuestions.length === 0) {
         btn.disabled = true;
         btn.textContent = 'Питання готуються...';
+        if (summaryEl) summaryEl.style.display = 'none';
         return;
       }
 
       FINAL_TEST_TYPES.forEach(t => {
         const count = t.id === 'Всі' ? allFinalQuestions.length : getFilteredFinalQuestions([t.id]).length;
+        if (count === 0) return; // Ховаємо порожні напрями, поки для них немає питань у базі
+
         const isActive = t.id === 'Всі'
           ? selectedFinalTestTypes.length === 0
           : selectedFinalTestTypes.includes(t.id);
 
         const chip = document.createElement('button');
-        chip.className = `quiz-type-chip ${isActive ? 'active' : ''}`;
-        chip.textContent = count > 5 ? `${t.label} (${count})` : t.label;
-        chip.disabled = count === 0;
+        chip.className = `quiz-type-chip final-type-chip ${isActive ? 'active' : ''}`;
+        chip.innerHTML = `<span>${t.label}</span><span class="final-chip-num">${count}</span>`;
         chip.onclick = () => toggleFinalTestType(t.id);
         filtersBox.appendChild(chip);
       });
@@ -2682,10 +2937,13 @@
         return;
       }
 
+      if (summaryEl) {
+        summaryEl.style.display = 'block';
+        summaryEl.innerHTML = `У вибірці: <strong>${formatQuestionsCount(filteredQuestions.length)}</strong>`;
+      }
+
       btn.disabled = false;
-      btn.textContent = filteredQuestions.length > 5
-        ? `Розпочати тестування (${filteredQuestions.length} пит.) →`
-        : `Розпочати тестування →`;
+      btn.textContent = 'Розпочати тестування →';
 
       desc.textContent = selectedFinalTestTypes.length === 0
         ? `Комплексна перевірка знань за всіма періодами Української революції (1917–1921 рр.). Натискайте на напрями нижче, щоб увімкнути або вимкнути потрібні теми.`
@@ -2842,13 +3100,11 @@
           <div class="timeline-dot"></div>
           <div class="mandate-card event-card">
             <div>
-              <div class="event-date">
-                <span>${formatDisplayDate(ev['Дата'])}</span>
-                <span class="event-date-right">
-                  ${isNmt ? ICONS.nmtSealHtml : ''}
-                  <span class="event-num-badge">#${idx + 1}</span>
-                </span>
+              <div class="event-card-top">
+                <span class="event-num-badge">#${idx + 1}</span>
+                ${isNmt ? `<span class="event-date-right">${ICONS.nmtSealHtml}</span>` : ''}
               </div>
+              <div class="event-date">${formatDisplayDate(ev['Дата'], true)}</div>
               <h3 class="event-title">${ev['Заголовок'] || ''}</h3>
             </div>
             <div class="event-status-bar">
@@ -2978,13 +3234,11 @@
           <div class="timeline-dot"></div>
           <div class="mandate-card event-card">
             <div>
-              <div class="event-date">
-                <span>${formatDisplayDate(ev['Дата'])}</span>
-                <span class="event-date-right">
-                  ${isNmt ? ICONS.nmtSealHtml : ''}
-                  <span class="event-num-badge">#${idx + 1}</span>
-                </span>
+              <div class="event-card-top">
+                <span class="event-num-badge">#${idx + 1}</span>
+                ${isNmt ? `<span class="event-date-right">${ICONS.nmtSealHtml}</span>` : ''}
               </div>
+              <div class="event-date">${formatDisplayDate(ev['Дата'], true)}</div>
               <h3 class="event-title">${ev['Заголовок'] || ''}</h3>
             </div>
             <div class="event-status-bar">
@@ -3026,7 +3280,7 @@
 
       const filters = [
         { line: 'ALL', icon: '', label: 'Усі лінії разом' },
-        { line: 'Основна', icon: ICONS.ukrTridentSmall, label: 'Основна лінія (УНР / Гетьманат)' },
+        { line: 'Основна', icon: ICONS.ukrTridentSmall, label: 'Основна лінія (УНР / Гетьманат / Директорія)' },
         { line: 'ЗУНР', icon: ICONS.zunrLion, label: 'ЗУНР' },
         { line: 'Крим', icon: ICONS.crimeaTamga, label: 'Кримський рух' },
         { line: 'Світ', icon: ICONS.worldGlobe, label: 'Події у світі' }
@@ -3042,6 +3296,12 @@
 
     function openMasterTimeline() {
       masterFilterLine = 'ALL';
+      masterSearchQuery = '';
+      const searchInput = document.getElementById('master-search-input');
+      const clearBtn = document.getElementById('master-search-clear');
+      if (searchInput) searchInput.value = '';
+      if (clearBtn) clearBtn.style.display = 'none';
+
       document.querySelectorAll('.master-chip').forEach((c, i) => c.classList.toggle('active', i === 0));
       renderMasterTimeline();
       document.getElementById('master-modal').classList.add('active');
@@ -3054,13 +3314,43 @@
       renderMasterTimeline();
     }
 
+    function handleMasterSearch(val) {
+      masterSearchQuery = String(val || '').trim().toLowerCase();
+      const clearBtn = document.getElementById('master-search-clear');
+      if (clearBtn) clearBtn.style.display = masterSearchQuery ? 'inline-block' : 'none';
+      renderMasterTimeline();
+    }
+
+    function clearMasterSearch() {
+      const searchInput = document.getElementById('master-search-input');
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      handleMasterSearch('');
+    }
+
     function renderMasterTimeline() {
       const track = document.getElementById('master-timeline-track');
       track.innerHTML = '';
 
       const allSorted = [...appData.events]
-      .filter(ev => isItemVisible(ev) && (masterFilterLine === 'ALL' || getEventLine(ev) === masterFilterLine))
-      .sort(compareEventsByDate);
+        .filter(ev => {
+          if (!isItemVisible(ev)) return false;
+          if (masterFilterLine !== 'ALL' && getEventLine(ev) !== masterFilterLine) return false;
+          if (!masterSearchQuery) return true;
+
+          const haystack = [
+            ev['Заголовок'],
+            formatDisplayDate(ev['Дата']),
+            ev['Дата'],
+            ev['Коротко'],
+            ev['Детально']
+          ].join(' ').toLowerCase();
+
+          return haystack.includes(masterSearchQuery);
+        })
+        .sort(compareEventsByDate);
 
       document.getElementById('master-count-text').textContent = `Показано подій на осі часу: ${allSorted.length}`;
 
@@ -3080,13 +3370,13 @@
           <div class="master-node-badge" title="${lineTitle}">${badgeIcon}</div>
           <div class="mandate-card event-card">
             <div>
-              <div class="event-date">
-                <span>${formatDisplayDate(ev['Дата'])}</span>
+              <div class="event-card-top">
+                <span class="badge-info" style="font-size: 0.7rem; padding: 2px 7px;">${lineTitle}</span>
                 <span class="event-date-right">
                   ${isNmt ? ICONS.nmtSealHtml : ''}
-                  <span class="badge-info" style="font-size: 0.7rem; padding: 2px 7px;">${lineTitle}</span>
                 </span>
               </div>
+              <div class="event-date">${formatDisplayDate(ev['Дата'], true)}</div>
               <h3 class="event-title">${ev['Заголовок'] || ''}</h3>
             </div>
             <div class="event-status-bar">
@@ -3388,15 +3678,39 @@
     }
 
     function openFiguresModal() {
+      currentFiguresStageFilter = 'Всі';
+      figuresSearchQuery = '';
+      const searchInput = document.getElementById('figures-search-input');
+      const clearBtn = document.getElementById('figures-search-clear');
+      if (searchInput) searchInput.value = '';
+      if (clearBtn) clearBtn.style.display = 'none';
+
       renderFiguresGrid('Всі');
       document.querySelectorAll('.filter-tab').forEach((t, i) => t.classList.toggle('active', i === 0));
       document.getElementById('figures-modal').classList.add('active');
     }
 
     function filterFigures(stageFilter, btnEl) {
+      currentFiguresStageFilter = stageFilter;
       document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
       renderFiguresGrid(stageFilter);
+    }
+
+    function handleFiguresSearch(val) {
+      figuresSearchQuery = String(val || '').trim().toLowerCase();
+      const clearBtn = document.getElementById('figures-search-clear');
+      if (clearBtn) clearBtn.style.display = figuresSearchQuery ? 'inline-block' : 'none';
+      renderFiguresGrid(currentFiguresStageFilter);
+    }
+
+    function clearFiguresSearch() {
+      const searchInput = document.getElementById('figures-search-input');
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      handleFiguresSearch('');
     }
 
     function renderFiguresGrid(stageFilter) {
@@ -3405,13 +3719,25 @@
 
       const filtered = appData.figures.filter(fig => {
         if (!isItemVisible(fig)) return false;
-        if (stageFilter === 'Всі') return true;
-        const figTags = parseTagList(fig['Етап']);
-        return figTags.includes(stageFilter) || figTags.includes('Всі');
+        if (stageFilter !== 'Всі') {
+          const figTags = parseTagList(fig['Етап']);
+          if (!figTags.includes(stageFilter) && !figTags.includes('Всі')) return false;
+        }
+        if (figuresSearchQuery) {
+          const haystack = [
+            fig['Ім\'я'],
+            fig['Роки_життя'],
+            fig['Посада_роль']
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(figuresSearchQuery)) return false;
+        }
+        return true;
       });
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<p style="color: var(--text-muted); grid-column: 1/-1;">Для цього напрямку картки діячів ще готуються.</p>`;
+        grid.innerHTML = figuresSearchQuery
+          ? `<p style="color: var(--text-muted); grid-column: 1/-1;">За запитом «${escapeHtml(figuresSearchQuery)}» діячів не знайдено.</p>`
+          : `<p style="color: var(--text-muted); grid-column: 1/-1;">Для цього напрямку картки діячів ще готуються.</p>`;
         return;
       }
 
