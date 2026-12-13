@@ -753,15 +753,21 @@
     }
 
     .event-date {
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--accent-fig);
       margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 8px;
+      gap: 6px;
+      line-height: 1.3;
       font-variant-numeric: lining-nums;
+    }
+
+    .event-date > span:first-child {
+      flex: 1;
+      min-width: 0;
     }
 
     .event-date-right {
@@ -1630,6 +1636,105 @@
     line-height: 1.55;
     color: #1f353b;
   }
+  /* Посилання на історичних постатей із картки події */
+    .figure-inline-link {
+      color: var(--bg-page) !important;
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-decoration-color: var(--gold-border);
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .figure-inline-link:hover {
+      color: var(--accent-fig);
+      background-color: rgba(184, 159, 93, 0.22);
+    }
+
+    .event-related-figures {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      margin: 12px 0 16px;
+      padding: 8px 12px;
+      background: rgba(211, 228, 230, 0.38);
+      border: 1px solid rgba(184, 159, 93, 0.5);
+      border-radius: 7px;
+    }
+
+    .event-related-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .related-figure-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      background: var(--bg-option);
+      border: 1px solid var(--gold-border);
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .related-figure-chip:hover {
+      background: var(--bg-option-hover);
+      border-color: var(--bg-page);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(10, 51, 35, 0.12);
+    }
+
+    .related-figure-chip:hover {
+      background: var(--bg-option-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(10, 51, 35, 0.12);
+    }
+
+    .related-figure-chip img {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top center;
+      border: 1px solid var(--gold-border);
+    }
+
+    .event-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background-color: rgba(16, 86, 102, 0.11);
+      border: 1px solid rgba(184, 159, 93, 0.75);
+      color: var(--bg-page);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .timeline-item.completed .event-num-badge {
+      background-color: rgba(85, 111, 48, 0.13);
+      color: var(--accent-fig);
+    }
 
   </style>
 </head>
@@ -1842,6 +1947,7 @@
 
       <div id="ev-detail-content-wrap"></div>
       <div class="detail-quote rich-text" id="ev-detail-quote" style="display: none;"></div>
+      <div id="ev-detail-figures-box" class="event-related-figures" style="display: none;"></div>
       <div class="detail-footer">
         <span style="font-size: 0.85rem; color: var(--text-muted);" id="ev-detail-step-info">Подія 1</span>
         <button class="btn btn-primary" id="ev-complete-btn" onclick="completeCurrentEvent()">
@@ -1880,7 +1986,7 @@
           <span class="badge-info" id="fig-detail-tag" style="background: var(--badge-petrol);">Період</span>
           <span class="nmt-seal" id="fig-detail-nmt-badge" style="display: none;" title="Латунний гриф: обов'язкова постать програми НМТ">НМТ</span>
         </div>
-        <button class="btn btn-outline" style="padding: 6px 12px;" onclick="closeModal('figure-detail-modal')">✕ Закрити</button>
+        <button class="btn btn-outline" id="fig-detail-close-btn" style="padding: 6px 12px;" onclick="closeFigureDetail()">✕ Закрити</button>
       </div>
       <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap; margin-bottom: 18px;">
         <img id="fig-detail-img" src="" alt="" onclick="openLightbox(this.src, this.alt)" style="width: 135px; height: 170px; object-fit: contain; object-position: top center; background-color: #E8E2C8; border-radius: 10px; border: 2px solid var(--gold-border); filter: sepia(12%); cursor: zoom-in; display: none;">
@@ -2039,12 +2145,13 @@
       /* Виразний геральдичний лев ЗУНР, що спинається на скелю (у профіль ліворуч, із гривою, короною та піднятими лапами) */
       zunrLion: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none">
         <circle cx="16" cy="16" r="14" fill="#105666" stroke="#B89F5D" stroke-width="1.5"/>
-        <!-- Скеля праворуч внизу -->
-        <path d="M20.5 24.5L23.5 18.5L25.5 21V24.5H20.5Z" fill="#B89F5D"/>
-        <!-- Хвіст лева -->
-        <path d="M20 19C22.5 18 24 15.5 23 13C22.3 11.4 20.5 11.5 20.2 12.8" stroke="#F7F4D5" stroke-width="1.5" stroke-linecap="round"/>
-        <!-- Тулуб, грива та голова лева -->
-        <path d="M12.5 8.5L13.5 6.8L14.8 8L16 6.8L17 8.5C18.8 9.2 19.6 11 19 13C18.6 14.3 19.2 16 19.6 18.2L21.5 23.5H19L17.4 19.2L15.4 19.5L14.2 24.2H11.8L13.2 17.5C12.2 16.4 11.8 14.8 12.2 13.4L8.5 14.2L8 12.4L11.8 11.2L9.2 9.4L10.3 8L12.5 8.5Z" fill="#F7F4D5"/>
+        <!-- Зовнішній контур гриви -->
+        <path d="M13.5 6.2C18.8 5.8 24.5 9.2 25.2 15.2C25.7 19.6 23.2 23.8 18.8 25.6L16.2 26.5L13.5 24.2L11.2 25.2L12.2 21.8L9.6 20.8L11.2 18.8H8.6L7.5 17.2L8.3 15.6L6.8 14.5C7.1 13.3 8.2 12.6 9.6 12.2L11.4 9.5L11.8 7.4L13.5 6.2Z" fill="#F7F4D5"/>
+        <!-- Виразні штрихи гриви, ока, носа та пащі -->
+        <path d="M14.5 8.2C18.5 8.4 22.2 11.2 22.5 15.5C22.7 18.6 21 21.4 18.2 22.8C19.6 20.5 20.1 17.8 19.5 15.2C18.5 18.2 16.8 20.4 14.5 21.8C16.2 19.4 16.9 16.8 16.5 14.2C15.5 12.2 13.8 11.2 12.2 11.4C12.8 9.8 13.6 8.8 14.5 8.2Z" fill="#105666"/>
+        <path d="M11.6 13.2L13.8 12.6L13.2 14.2L11.4 14.1Z" fill="#105666"/>
+        <path d="M6.9 14.5L8.6 14.4L8.1 15.6Z" fill="#105666"/>
+        <path d="M8.4 17.3H12.2L11.4 18.5H8.8Z" fill="#105666"/>
       </svg>`,
 
       crimeaTamga: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none">
@@ -2110,6 +2217,7 @@
     let currentStageNum = 1;
     let currentBranchContext = null;
     let currentOpenedEvent = null;
+    let returnToEventContext = null;
     let masterFilterLine = 'ALL';
     let selectedFinalTestTypes = []; // Порожній масив означає «Усі напрями»
     const QUIZ_ATTEMPTS_KEY = 'ukr_rev_quiz_attempts_v1';
@@ -2310,6 +2418,8 @@
       const s = String(rawDate || '').trim();
       if (!s) return '';
 
+      const stickYear = (str) => str.replace(/(\d{4})\s+р\./g, '$1\u00A0р.');
+
       const sameMonthDayRange = s.match(/^(\d{4})\.(\d{2})\.(\d{1,2})\s*[–—-]\s*(\d{1,2})(?!\.)(.*)$/);
       if (sameMonthDayRange) {
         const year = sameMonthDayRange[1];
@@ -2318,7 +2428,18 @@
         const day2 = parseInt(sameMonthDayRange[4], 10);
         const rest = sameMonthDayRange[5] || '';
         const mGen = MONTHS_GENITIVE[month] || '';
-        return `${day1}–${day2} ${mGen} ${year} р.${rest}`.trim();
+        return stickYear(`${day1}–${day2} ${mGen} ${year} р.${rest}`.trim());
+      }
+
+      const sameYearMonthRange = s.match(/^(\d{4})\.(\d{2})\.?\s*[–—-]\s*(\d{2})\.?(?!\d)(.*)$/);
+      if (sameYearMonthRange) {
+        const year = sameYearMonthRange[1];
+        const m1 = parseInt(sameYearMonthRange[2], 10);
+        const m2 = parseInt(sameYearMonthRange[3], 10);
+        const rest = sameYearMonthRange[4] || '';
+        const m1Name = MONTHS_NOMINATIVE[m1] || sameYearMonthRange[2];
+        const m2Name = MONTHS_NOMINATIVE[m2] || sameYearMonthRange[3];
+        return stickYear(`${m1Name} — ${m2Name.toLowerCase()} ${year} р.${rest}`.trim());
       }
 
       const rangeMatch = s.match(/^(\d{4})\.(\d{2})\s*[–—-]\s*(\d{4})\.(\d{2})(.*)$/);
@@ -2331,9 +2452,9 @@
         const m1Name = MONTHS_NOMINATIVE[m1] || rangeMatch[2];
         const m2Name = MONTHS_NOMINATIVE[m2] || rangeMatch[4];
         if (y1 === y2) {
-          return `${m1Name} — ${m2Name.toLowerCase()} ${y1} р.${rest}`.trim();
+          return stickYear(`${m1Name} — ${m2Name.toLowerCase()} ${y1} р.${rest}`.trim());
         }
-        return `${m1Name} ${y1} — ${m2Name.toLowerCase()} ${y2} р.${rest}`.trim();
+        return stickYear(`${m1Name} ${y1} — ${m2Name.toLowerCase()} ${y2} р.${rest}`.trim());
       }
 
       const fullMatch = s.match(/^(\d{4})\.(\d{2})\.(\d{2})(.*)$/);
@@ -2344,10 +2465,10 @@
         const rest = fullMatch[4] || '';
         if (day === 0) {
           const mNom = MONTHS_NOMINATIVE[month] || '';
-          return `${mNom} ${year} р.${rest}`.trim();
+          return stickYear(`${mNom} ${year} р.${rest}`.trim());
         }
         const mGen = MONTHS_GENITIVE[month] || '';
-        return `${day} ${mGen} ${year} р.${rest}`.trim();
+        return stickYear(`${day} ${mGen} ${year} р.${rest}`.trim());
       }
 
       const ymMatch = s.match(/^(\d{4})\.(\d{2})(.*)$/);
@@ -2356,10 +2477,10 @@
         const month = parseInt(ymMatch[2], 10);
         const rest = ymMatch[3] || '';
         const mNom = MONTHS_NOMINATIVE[month] || '';
-        return `${mNom} ${year} р.${rest}`.trim();
+        return stickYear(`${mNom} ${year} р.${rest}`.trim());
       }
 
-      return s;
+      return stickYear(s);
     }
 
     function resolveImagePath(rawPath) {
@@ -2719,7 +2840,7 @@
                 <span>${formatDisplayDate(ev['Дата'])}</span>
                 <span class="event-date-right">
                   ${isNmt ? ICONS.nmtSealHtml : ''}
-                  <span>#${idx + 1}</span>
+                  <span class="event-num-badge">#${idx + 1}</span>
                 </span>
               </div>
               <h3 class="event-title">${ev['Заголовок'] || ''}</h3>
@@ -2855,7 +2976,7 @@
                 <span>${formatDisplayDate(ev['Дата'])}</span>
                 <span class="event-date-right">
                   ${isNmt ? ICONS.nmtSealHtml : ''}
-                  <span>#${idx + 1}</span>
+                  <span class="event-num-badge">#${idx + 1}</span>
                 </span>
               </div>
               <h3 class="event-title">${ev['Заголовок'] || ''}</h3>
@@ -2991,6 +3112,111 @@
       }
     });
 
+
+    //ПОШУК ДІЯЧІВ У ТЕКСТІ ТА ПЕРЕХІД МІЖ КАРТКАМИ
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function getVisibleFiguresList() {
+      return (appData.figures || []).filter(fig => isItemVisible(fig) && String(fig['Ім\'я'] || '').trim());
+    }
+
+    // Визначає прізвище діяча незалежно від того, чи стоїть воно першим, чи останнім
+    function extractFigureLastName(fullName) {
+      const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return '';
+      if (parts.length === 1) return parts[0];
+      // Якщо перше слово закінчується на типові прізвищні суфікси (-ський, -цький, -енко, -ук, -юк, -ич, -ов, -ев, -ін)
+      if (/(?:ський|цький|зький|енко|єв|ов|ін|ук|юк|ич|ак|як|ко)$/i.test(parts[0])) {
+        return parts[0];
+      }
+      return parts[parts.length - 1];
+    }
+
+    // Визначає основу прізвища для пошуку у різних відмінках
+    function getLastNameStem(lastName) {
+      const lower = String(lastName || '').trim().toLowerCase();
+      if (!lower) return '';
+      // Для прикметникових прізвищ (-ський, -цький, -зький) зрізаємо 2 літери (-ий -> -ого/-им)
+      if (/(?:ський|цький|зький)$/.test(lower) && lower.length >= 6) {
+        return lower.slice(0, -2);
+      }
+      // Для решти (Ленін, Грушевський вже оброблено вище, Петлюра, Скоропадський вище) зрізаємо 1 літеру
+      return lower.length >= 5 ? lower.slice(0, -1) : lower;
+    }
+
+    // Знаходить усіх діячів, які згадуються в картці події
+    function findRelatedFiguresForEvent(ev) {
+      const fullSearchText = [
+        ev['Заголовок'],
+        ev['Коротко'],
+        ev['Детально'],
+        ev['Джерело_або_цитата'],
+        ev['Підпис_фото']
+      ].join(' ').toLowerCase();
+
+      return getVisibleFiguresList().filter(fig => {
+        const name = String(fig['Ім\'я'] || '').trim();
+        const lastName = extractFigureLastName(name);
+        if (!lastName) return false;
+
+        const stem = getLastNameStem(lastName);
+        if (stem.length < 4) {
+          // Для дуже коротких прізвищ шукаємо лише точний збіг повного імені
+          const exactFull = new RegExp(`(^|[^а-яіїєґ'])${escapeRegExp(name.toLowerCase())}(?![а-яіїєґ'])`, 'i');
+          return exactFull.test(fullSearchText);
+        }
+
+        // Перевіряємо, щоб основа прізвища стояла саме на ПОЧАТКУ слова (а не всередині "ухвалення")
+        const wordStartRegex = new RegExp(`(^|[^а-яіїєґ'])${escapeRegExp(stem)}[а-яіїєґ']*`, 'i');
+        return wordStartRegex.test(fullSearchText);
+      });
+    }
+
+    // Робить першу згадку кожного діяча в HTML-тексті клікабельною (зокрема всередині <strong> / <em>)
+    function linkifyFiguresInHtml(htmlStr, figuresList) {
+      if (!htmlStr || !figuresList.length) return htmlStr;
+      let result = htmlStr;
+
+      figuresList.forEach(fig => {
+        const figName = String(fig['Ім\'я'] || '').trim();
+        const safeName = figName.replace(/'/g, "\\'");
+        const lastName = extractFigureLastName(figName);
+        const stem = getLastNameStem(lastName);
+
+        const patternStr = stem.length >= 4
+          ? `(?![^<]*>)(^|[^а-яіїєґ'>])((?:[А-ЯІЇЄҐ][а-яіїєґ']+\\s+(?:<[^>]+>\\s*)?|[А-ЯІЇЄҐ]\\.\\s*(?:<[^>]+>\\s*)?)?${escapeRegExp(stem)}[а-яіїєґ']*)`
+          : `(?![^<]*>)(^|[^а-яіїєґ'>])(${escapeRegExp(figName)})`;
+
+        const regex = new RegExp(patternStr, 'i');
+        result = result.replace(regex, (match, prefix, targetText) => {
+          return `${prefix}<span class="figure-inline-link" title="Відкрити картку постаті: ${escapeHtml(figName)}" onclick="openFigureFromEvent('${safeName}')">${targetText}</span>`;
+        });
+      });
+
+      return result;
+    }
+
+    function openFigureFromEvent(figureName) {
+      const fig = getVisibleFiguresList().find(f => String(f['Ім\'я'] || '').trim() === figureName);
+      if (!fig) return;
+
+      returnToEventContext = {
+        ev: currentOpenedEvent
+      };
+      closeModal('event-detail-modal');
+      openFigureDetail(fig, true);
+    }
+
+    function closeFigureDetail() {
+      closeModal('figure-detail-modal');
+      if (returnToEventContext && returnToEventContext.ev) {
+        returnToEventContext = null;
+        document.getElementById('event-detail-modal').classList.add('active');
+      }
+    }
+
     // =========================================================================
     // РОЗГОРНУТА КАРТКА ПОДІЇ (ОХАЙНА ВЕРТИКАЛЬНА МІНІАТЮРА ПОРТРЕТА/ІЛЮСТРАЦІЇ)
     // =========================================================================
@@ -3026,9 +3252,13 @@
       const contentWrap = document.getElementById('ev-detail-content-wrap');
       contentWrap.innerHTML = '';
 
+      // Знаходимо пов'язаних постатей і робимо їхні імена в тексті клікабельними
+      const relatedFigures = findRelatedFiguresForEvent(ev);
+      let bodyHtml = renderRichText(detailText);
+      bodyHtml = linkifyFiguresInHtml(bodyHtml, relatedFigures);
+
       const photoUrl = resolveImagePath(ev['Фото']);
       const photoCaption = String(ev['Підпис_фото'] || '').trim();
-      const bodyHtml = renderRichText(detailText);
 
       if (photoUrl) {
         const row = document.createElement('div');
@@ -3086,6 +3316,24 @@
         quoteBox.style.display = 'block';
       } else {
         quoteBox.style.display = 'none';
+      }
+
+      // Виводимо плашки «Постаті події» знизу
+      const figuresBox = document.getElementById('ev-detail-figures-box');
+      if (relatedFigures.length > 0) {
+        figuresBox.innerHTML = `<span class="event-related-label">Постаті події:</span>` +
+          relatedFigures.map(fig => {
+            const fName = String(fig['Ім\'я'] || '').trim();
+            const safeName = fName.replace(/'/g, "\\'");
+            return `
+              <button type="button" class="related-figure-chip" onclick="openFigureFromEvent('${safeName}')">
+                <span>${escapeHtml(fName)}</span>
+              </button>
+            `;
+          }).join('');
+        figuresBox.style.display = 'flex';
+      } else {
+        figuresBox.style.display = 'none';
       }
 
       const btn = document.getElementById('ev-complete-btn');
@@ -3192,7 +3440,15 @@
       });
     }
 
-    function openFigureDetail(fig) {
+   function openFigureDetail(fig, fromEvent = false) {
+      if (!fromEvent) {
+        returnToEventContext = null;
+      }
+      const closeBtn = document.getElementById('fig-detail-close-btn');
+      if (closeBtn) {
+        closeBtn.textContent = fromEvent ? '← Повернутися до події' : '✕ Закрити';
+      }
+
       document.getElementById('fig-detail-years').textContent = fig['Роки_життя'] || 'Історичний діяч';
       document.getElementById('fig-detail-tag').textContent = formatFigureTags(fig['Етап']);
       document.getElementById('fig-detail-nmt-badge').style.display = isYes(fig['НМТ']) ? 'inline-flex' : 'none';
@@ -3213,6 +3469,7 @@
       document.getElementById('figure-detail-modal').classList.add('active');
     }
 
+      
     // =========================================================================
     // СИСТЕМА ТЕСТУВАННЯ (З ПІДТРИМКОЮ ФІЛЬТРАЦІЇ ЗА КАТЕГОРІЯМИ / ТИПАМИ)
     // =========================================================================
@@ -3567,7 +3824,11 @@
     document.querySelectorAll('.modal-overlay').forEach(overlay => {
       overlay.addEventListener('click', (e) => {
         if (e.target === overlay) {
-          closeModal(overlay.id);
+          if (overlay.id === 'figure-detail-modal') {
+            closeFigureDetail();
+          } else {
+            closeModal(overlay.id);
+          }
         }
       });
     });
