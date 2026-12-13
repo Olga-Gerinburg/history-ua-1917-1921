@@ -2245,7 +2245,13 @@
 
     function matchesTag(rawVal, targetTag) {
       const targetLower = String(targetTag || '').trim().toLowerCase();
-      return parseTagList(rawVal).some(tag => tag.toLowerCase() === targetLower);
+      return parseTagList(rawVal).some(tag => {
+        const t = tag.toLowerCase();
+        if (targetLower === 'поняття') {
+          return t === 'поняття' || t === 'поняття / процеси' || t === 'поняття/процеси' || t === 'процеси';
+        }
+        return t === targetLower;
+      });
     }
 
     // =========================================================================
