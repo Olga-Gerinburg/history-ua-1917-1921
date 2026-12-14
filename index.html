@@ -3442,19 +3442,17 @@
       return lower.length >= 5 ? lower.slice(0, -1) : lower;
     }
 
+    // Прізвища, що збігаються з географічними прикметниками ("Кримський"), шукаємо лише разом з ім'ям або ініціалом
+    const REQUIRE_FIRST_NAME_SURNAMES = new Set(['кримський']);
+
     // Знаходить усіх діячів, які згадуються в картці події
     function findRelatedFiguresForEvent(ev) {
-      // Беремо лише змістові поля події (без підпису фото, де часто бувають назви установ чи монет)
-      // і прибираємо типові власні назви, що збігаються з прізвищами (напр. "Кримська Народна Республіка")
       const rawSearchText = [
         ev['Заголовок'],
         ev['Коротко'],
         ev['Детально'],
         ev['Джерело_або_цитата']
-      ]
-        .join(' ')
-        .replace(/Кримськ(?:а|ої|ій|у|ою)\s+(?:Народн|Демократичн|Радянськ|Автономн|крайов)[а-яіїєґ']*/g, '')
-        .replace(/Кримськ(?:ий|ого|ому|им)\s+(?:національн|татарськ|мусульманськ|уряд|рух)[а-яіїєґ']*/g, '');
+      ].join(' ');
 
       return getVisibleFiguresList().filter(fig => {
         const name = String(fig['Ім\'я'] || '').trim();
@@ -3462,13 +3460,22 @@
         if (!lastName) return false;
 
         const stem = getLastNameStem(lastName);
-        if (stem.length < 4) {
+        const capitalizedStem = stem.charAt(0).toUpperCase() + stem.slice(1);
+
+        if (REQUIRE_FIRST_NAME_SURNAMES.has(lastName.toLowerCase())) {
+          const firstName = name.split(/\s+/).find(p => p !== lastName) || '';
+          const firstStem = firstName.length >= 4 ? firstName.slice(0, -1) : firstName;
+          const fullPersonRegex = new RegExp(
+            `(?:${escapeRegExp(firstStem)}[а-яіїєґ']*\\s+${escapeRegExp(capitalizedStem)}[а-яіїєґ']*|${escapeRegExp(firstName.charAt(0))}\\.\\s*${escapeRegExp(capitalizedStem)}[а-яіїєґ']*)`
+          );
+          return fullPersonRegex.test(rawSearchText);
+        }
+
+        if (stem.length < 3) {
           const exactFull = new RegExp(`(^|[^а-яіїєґА-ЯІЇЄҐ'])${escapeRegExp(name)}(?![а-яіїєґА-ЯІЇЄҐ'])`);
           return exactFull.test(rawSearchText);
         }
 
-        // Шукаємо основу прізвища ОБОВ'ЯЗКОВО з великої літери (щоб відсіяти прикметники з малої)
-        const capitalizedStem = stem.charAt(0).toUpperCase() + stem.slice(1);
         const wordStartRegex = new RegExp(`(^|[^а-яіїєґА-ЯІЇЄҐ'])${escapeRegExp(capitalizedStem)}[а-яіїєґ']*`);
         return wordStartRegex.test(rawSearchText);
       });
@@ -3484,12 +3491,20 @@
         const safeName = figName.replace(/'/g, "\\'");
         const lastName = extractFigureLastName(figName);
         const stem = getLastNameStem(lastName);
+        const capitalizedStem = stem.charAt(0).toUpperCase() + stem.slice(1);
 
-        const patternStr = stem.length >= 4
-          ? `(?![^<]*>)(^|[^а-яіїєґ'>])((?:[А-ЯІЇЄҐ][а-яіїєґ']+\\s+(?:<[^>]+>\\s*)?|[А-ЯІЇЄҐ]\\.\\s*(?:<[^>]+>\\s*)?)?${escapeRegExp(stem)}[а-яіїєґ']*)`
-          : `(?![^<]*>)(^|[^а-яіїєґ'>])(${escapeRegExp(figName)})`;
+        let patternStr;
+        if (REQUIRE_FIRST_NAME_SURNAMES.has(lastName.toLowerCase())) {
+          const firstName = figName.split(/\s+/).find(p => p !== lastName) || '';
+          const firstStem = firstName.length >= 4 ? firstName.slice(0, -1) : firstName;
+          patternStr = `(?![^<]*>)(^|[^а-яіїєґА-ЯІЇЄҐ'>])((?:${escapeRegExp(firstStem)}[а-яіїєґ']*|${escapeRegExp(firstName.charAt(0))}\\.)\\s*(?:<[^>]+>\\s*)?${escapeRegExp(capitalizedStem)}[а-яіїєґ']*)`;
+        } else if (stem.length >= 3) {
+          patternStr = `(?![^<]*>)(^|[^а-яіїєґА-ЯІЇЄҐ'>])((?:[А-ЯІЇЄҐ][а-яіїєґ']+\\s+(?:<[^>]+>\\s*)?|[А-ЯІЇЄҐ]\\.\\s*(?:<[^>]+>\\s*)?)?(?:фон\\s+)?${escapeRegExp(capitalizedStem)}[а-яіїєґ']*)`;
+        } else {
+          patternStr = `(?![^<]*>)(^|[^а-яіїєґА-ЯІЇЄҐ'>])(${escapeRegExp(figName)})`;
+        }
 
-        const regex = new RegExp(patternStr, 'i');
+        const regex = new RegExp(patternStr);
         result = result.replace(regex, (match, prefix, targetText) => {
           return `${prefix}<span class="figure-inline-link" title="Відкрити картку постаті: ${escapeHtml(figName)}" onclick="openFigureFromEvent('${safeName}')">${targetText}</span>`;
         });
