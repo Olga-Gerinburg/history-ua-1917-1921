@@ -3444,13 +3444,17 @@
 
     // Знаходить усіх діячів, які згадуються в картці події
     function findRelatedFiguresForEvent(ev) {
-      const fullSearchText = [
+      // Беремо лише змістові поля події (без підпису фото, де часто бувають назви установ чи монет)
+      // і прибираємо типові власні назви, що збігаються з прізвищами (напр. "Кримська Народна Республіка")
+      const rawSearchText = [
         ev['Заголовок'],
         ev['Коротко'],
         ev['Детально'],
-        ev['Джерело_або_цитата'],
-        ev['Підпис_фото']
-      ].join(' ').toLowerCase();
+        ev['Джерело_або_цитата']
+      ]
+        .join(' ')
+        .replace(/Кримськ(?:а|ої|ій|у|ою)\s+(?:Народн|Демократичн|Радянськ|Автономн|крайов)[а-яіїєґ']*/g, '')
+        .replace(/Кримськ(?:ий|ого|ому|им)\s+(?:національн|татарськ|мусульманськ|уряд|рух)[а-яіїєґ']*/g, '');
 
       return getVisibleFiguresList().filter(fig => {
         const name = String(fig['Ім\'я'] || '').trim();
@@ -3459,14 +3463,14 @@
 
         const stem = getLastNameStem(lastName);
         if (stem.length < 4) {
-          // Для дуже коротких прізвищ шукаємо лише точний збіг повного імені
-          const exactFull = new RegExp(`(^|[^а-яіїєґ'])${escapeRegExp(name.toLowerCase())}(?![а-яіїєґ'])`, 'i');
-          return exactFull.test(fullSearchText);
+          const exactFull = new RegExp(`(^|[^а-яіїєґА-ЯІЇЄҐ'])${escapeRegExp(name)}(?![а-яіїєґА-ЯІЇЄҐ'])`);
+          return exactFull.test(rawSearchText);
         }
 
-        // Перевіряємо, щоб основа прізвища стояла саме на ПОЧАТКУ слова (а не всередині "ухвалення")
-        const wordStartRegex = new RegExp(`(^|[^а-яіїєґ'])${escapeRegExp(stem)}[а-яіїєґ']*`, 'i');
-        return wordStartRegex.test(fullSearchText);
+        // Шукаємо основу прізвища ОБОВ'ЯЗКОВО з великої літери (щоб відсіяти прикметники з малої)
+        const capitalizedStem = stem.charAt(0).toUpperCase() + stem.slice(1);
+        const wordStartRegex = new RegExp(`(^|[^а-яіїєґА-ЯІЇЄҐ'])${escapeRegExp(capitalizedStem)}[а-яіїєґ']*`);
+        return wordStartRegex.test(rawSearchText);
       });
     }
 
